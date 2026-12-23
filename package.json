@@ -17,6 +17,7 @@
     "postcss": "^8.5.35",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-pageflip": "^2.0.3",
     "recharts": "^3.11.3",
     "tailwindcss": "^3.4.19"
   },

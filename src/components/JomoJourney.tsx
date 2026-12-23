@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CheckCircle2, Circle, Printer, User, PenLine } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Circle, Printer, User, PenLine, X } from "lucide-react";
 import { JOMO_DAYS, JOMO_WEEKS, DAY21_COMMITMENT } from "../data/jomo";
 import type { JomoDayRecord, JomoProfile } from "../types";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -21,6 +21,7 @@ export default function JomoJourney({
   const [profileOpen, setProfileOpen] = useState(false);
   const [pDraft, setPDraft] = useState<JomoProfile>(profile);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [weekTab, setWeekTab] = useState<1 | 2 | 3>(1);
   const [answers, setAnswers] = useState<string[]>([]);
   const [commit, setCommit] = useState(false);
   const [sign, setSign] = useState("");
@@ -144,14 +145,40 @@ export default function JomoJourney({
         </div>
       </div>
 
-      {/* Weeks */}
-      {JOMO_WEEKS.map((week) => {
+      {/* Sổ tay — tab đánh dấu tuần */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
+        {JOMO_WEEKS.map((w) => {
+          const active = weekTab === w.week;
+          const palette =
+            w.week === 1
+              ? active ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-white border-slate-200 text-slate-500 hover:border-amber-300"
+              : w.week === 2
+                ? active ? "bg-teal-100 border-teal-400 text-teal-900" : "bg-white border-slate-200 text-slate-500 hover:border-teal-300"
+                : active ? "bg-[#EAF5F1] border-[#2D7A68] text-[#1B365D]" : "bg-white border-slate-200 text-slate-500 hover:border-[#2D7A68]/40";
+          const done = JOMO_DAYS.filter((d) => d.week === w.week && records[d.day]?.done).length;
+          return (
+            <button
+              key={w.week}
+              onClick={() => setWeekTab(w.week)}
+              className={`shrink-0 rounded-t-xl rounded-b-md border px-4 py-2.5 text-left transition ${palette}`}
+            >
+              <p className="text-xs font-extrabold leading-tight">Tuần {w.week}</p>
+              <p className="text-[10px] font-semibold opacity-75 leading-tight mt-0.5">{done}/7 ngày</p>
+            </button>
+          );
+        })}
+      </div>
+      {(() => {
+        const week = JOMO_WEEKS.find((w) => w.week === weekTab)!;
         const days = JOMO_DAYS.filter((d) => d.week === week.week);
         return (
-          <div key={week.week} className="space-y-3">
-            <div className="border-l-4 border-teal-700 pl-4">
-              <h3 className="font-bold text-slate-800">{week.label}</h3>
-              <p className="text-xs text-slate-500">{week.subtitle} • {week.days}</p>
+          <div className="rounded-b-2xl rounded-tr-2xl border border-slate-200 bg-[#FDFBF7] p-4 sm:p-5">
+            <div className="flex items-baseline justify-between mb-4 border-b border-dashed border-slate-300 pb-3">
+              <div>
+                <h3 className="font-extrabold text-slate-800 text-sm">{week.label}</h3>
+                <p className="text-[11px] text-slate-400">{week.subtitle} • {week.days}</p>
+              </div>
+              <span className="text-[11px] font-bold text-[#2D7A68]">{days.filter((d) => records[d.day]?.done).length}/7 hoàn thành</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {days.map((d) => {
@@ -161,75 +188,107 @@ export default function JomoJourney({
                   <button
                     key={d.day}
                     onClick={() => openDay(d.day)}
-                    className={`text-left rounded-2xl border p-4 transition hover:shadow-md ${
-                      isDone ? "border-teal-300 bg-teal-50/60" : "border-slate-200 bg-white hover:border-teal-300"
+                    className={`relative text-left rounded-xl border p-4 pt-5 transition hover:shadow-md bg-white ${
+                      isDone ? "border-[#2D7A68]/40" : "border-slate-200 hover:border-teal-300"
                     }`}
                   >
+                    {isDone && (
+                      <span className="absolute -top-2.5 right-3 rotate-[-6deg] inline-flex items-center gap-1 rounded-full border-2 border-[#2D7A68] bg-[#EAF5F1] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#2D7A68]">
+                        <CheckCircle2 className="w-3 h-3" /> Hoàn thành
+                      </span>
+                    )}
                     <div className="flex items-center justify-between mb-2">
-                      <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isDone ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-500"}`}>
+                      <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isDone ? "bg-[#2D7A68] text-white" : "bg-slate-100 text-slate-500"}`}>
                         Ngày {d.day}
                       </span>
-                      {isDone ? <CheckCircle2 className="w-4 h-4 text-teal-700" /> : <Circle className="w-4 h-4 text-slate-300" />}
+                      {isDone ? <CheckCircle2 className="w-4 h-4 text-[#2D7A68]" /> : <Circle className="w-4 h-4 text-slate-300" />}
                     </div>
                     <p className="font-bold text-slate-800 text-sm leading-snug">{d.title}</p>
-                    <p className="text-xs text-teal-700 italic mt-1.5 leading-snug">"{d.message}"</p>
+                    <p className="text-xs text-[#2D7A68] italic mt-1.5 leading-snug">"{d.message}"</p>
                   </button>
                 );
               })}
             </div>
           </div>
         );
-      })}
+      })()}
 
-      {/* Day modal */}
+      {/* Day detail — sổ tay mở 2 trang */}
       {selected && (
-        <Modal open onClose={() => setSelectedDay(null)} title={`Ngày ${selected.day}: ${selected.title}`}>
-          <div className="space-y-4">
-            <blockquote className="border-l-4 border-teal-600 pl-3 text-sm italic text-slate-600">
-              "{selected.message}"
-            </blockquote>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Thử thách hôm nay</p>
-              <p className="text-sm text-slate-800 leading-relaxed">{selected.challenge}</p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-6"
+          onClick={() => setSelectedDay(null)}
+        >
+          <div
+            className="w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl grid md:grid-cols-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Trang trái — chủ đề & thử thách */}
+            <div className="bg-[#FDFBF7] p-6 sm:p-7 flex flex-col">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#2D7A68] text-white">
+                  Ngày {selected.day}
+                </span>
+                <button onClick={() => setSelectedDay(null)} className="text-slate-400 hover:text-slate-600 p-1" aria-label="Đóng"><X className="w-4 h-4" /></button>
+              </div>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#2D7A68] mb-1">
+                {JOMO_WEEKS.find((w) => w.week === selected.week)?.label}
+              </p>
+              <h3 className="font-extrabold text-slate-800 text-lg leading-snug">{selected.title}</h3>
+              <blockquote className="mt-4 border-l-[3px] border-[#E5A93B] pl-4">
+                <p className="text-sm sm:text-[15px] italic text-slate-600 leading-relaxed">"{selected.message}"</p>
+              </blockquote>
+              <div className="mt-5 rounded-xl border border-dashed border-[#2D7A68]/40 bg-[#EAF5F1]/50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#2D7A68] mb-1.5">Thử thách JOMO trong ngày</p>
+                <p className="text-sm text-slate-700 leading-relaxed">{selected.challenge}</p>
+              </div>
+              <p className="mt-auto pt-5 text-[10px] text-slate-400 leading-relaxed">
+                Trường THCS Chu Văn An – Ea Kar • Sổ tay Vượt bẫy FOMO – JOMO Journey
+              </p>
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+            {/* Trang phải — nhật ký kẻ dòng */}
+            <div className="notebook-lines bg-[#FDFBF7] p-6 sm:p-7 flex flex-col border-t md:border-t-0 md:border-l border-slate-200/70">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-4 flex items-center gap-1.5">
                 <PenLine className="w-3.5 h-3.5" /> Nhật ký tự phản chiếu
               </p>
-              {selected.journal.map((q, i) => (
-                <div key={i}>
-                  <label className="label !text-xs">{q}</label>
-                  <input
-                    className="input !py-2 text-sm"
-                    value={answers[i] ?? ""}
-                    onChange={(e) => setAnswers((a) => { const n = [...a]; n[i] = e.target.value; return n; })}
-                  />
-                </div>
-              ))}
-              {selected.day === 21 && (
-                <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2">
-                  <p className="text-xs font-bold text-amber-800 uppercase tracking-wide">Lời cam kết hành vi số</p>
-                  <p className="text-sm text-slate-700 italic">"{DAY21_COMMITMENT}"</p>
-                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input type="checkbox" checked={commit} onChange={(e) => setCommit(e.target.checked)} className="w-4 h-4 accent-teal-700" />
-                    Em đồng ý và ký cam kết
-                  </label>
-                  {commit && (
-                    <input className="input !py-2 text-sm" placeholder="Ký tên" value={sign} onChange={(e) => setSign(e.target.value)} />
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="flex gap-2">
-              <button onClick={() => saveDay(true)} className="btn-primary flex-1 !py-2.5 text-sm">
-                <CheckCircle2 className="w-4 h-4" /> Hoàn thành ngày {selected.day}
-              </button>
-              <button onClick={() => saveDay(false)} className="btn-secondary !py-2.5 text-sm">Lưu nháp</button>
+              <div className="space-y-4 flex-1">
+                {selected.journal.map((q, i) => (
+                  <div key={i}>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">{q}</label>
+                    <input
+                      className="w-full bg-transparent border-b border-slate-300 focus:border-[#2D7A68] focus:outline-none text-sm text-slate-800 py-1.5 placeholder:text-slate-300"
+                      placeholder="Em ghi lại tại đây…"
+                      value={answers[i] ?? ""}
+                      onChange={(e) => setAnswers((a) => { const n = [...a]; n[i] = e.target.value; return n; })}
+                    />
+                  </div>
+                ))}
+                {selected.day === 21 && (
+                  <div className="rounded-xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-2.5">
+                    <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest">Lời cam kết hành vi số</p>
+                    <p className="text-xs text-slate-700 italic leading-relaxed">"{DAY21_COMMITMENT}"</p>
+                    <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <input type="checkbox" checked={commit} onChange={(e) => setCommit(e.target.checked)} className="w-4 h-4 accent-[#2D7A68]" />
+                      Em đồng ý và ký cam kết
+                    </label>
+                    {commit && (
+                      <input className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm" placeholder="Ký tên" value={sign} onChange={(e) => setSign(e.target.value)} />
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="flex gap-2 mt-5">
+                <button onClick={() => saveDay(true)} className="flex-1 rounded-xl bg-[#2D7A68] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#256B5C] transition flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" /> Hoàn thành ngày {selected.day}
+                </button>
+                <button onClick={() => saveDay(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">
+                  Lưu nháp
+                </button>
+              </div>
             </div>
           </div>
-        </Modal>
+        </div>
       )}
 
       {/* Summary */}

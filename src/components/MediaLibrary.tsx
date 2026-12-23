@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Podcast, Video, ExternalLink, Headphones } from "lucide-react";
+import { Podcast, Video, Headphones } from "lucide-react";
 import { SectionTitle } from "./ui";
 
 const AUDIO_ITEMS = [
@@ -81,14 +81,9 @@ export default function MediaLibrary() {
         <p className="text-sm text-slate-500">
           Nhóm tác giả sẽ cập nhật file âm thanh/video thật vào thư mục <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">public/media/</code> — khi có file, các thẻ này sẽ tự phát được ngay trên trang.
         </p>
-        <a
-          href="https://heyzine.com/flip-book/e97b50fc14.html"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 mt-3 text-sm font-bold text-[#2D7A68] hover:underline"
-        >
-          Đọc Cẩm nang FOMO bản lật trang trước <ExternalLink className="w-4 h-4" />
-        </a>
+        <p className="mt-3 text-xs text-slate-400">
+          Cẩm nang lật trang 3D của nhóm nằm ở Chặng 04 — Cẩm nang tổng kết.
+        </p>
       </div>
     </div>
   );

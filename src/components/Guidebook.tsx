@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { Printer, ExternalLink, BookOpen, CalendarCheck, HelpCircle, Award } from "lucide-react";
+import { Printer, BookOpen, CalendarCheck, HelpCircle, Award } from "lucide-react";
 import { SectionTitle } from "./ui";
+import HandbookFlipbook from "./HandbookFlipbook";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { JOMO_DAYS } from "../data/jomo";
 import { DAY21_COMMITMENT } from "../data/jomo";
-import type { JomoDayRecord, JomoProfile } from "../types";
+import type { JomoDayRecord, JomoProfile, AssessmentRecord } from "../types";
 
 const FOMO_VS_JOMO: [string, string, string][] = [
   ["Khái niệm", "Fear of Missing Out — sợ bị bỏ lỡ, lo lắng khi không cập nhật", "Joy of Missing Out — vui khi chủ động chọn, không lệ thuộc MXH"],
@@ -35,6 +36,11 @@ export default function Guidebook() {
   const doneDays = useMemo(() => Object.values(records).filter((r) => r.done).length, [records]);
   const commitment = records[21]?.answers[records[21].answers.length - 1];
   const signed = commitment?.startsWith("signed:") ? commitment.slice(7) : null;
+  const [assessments] = useLocalStorage<AssessmentRecord[]>("fomo_assessments", []);
+  const lastScore = useMemo(() => {
+    const last = assessments[assessments.length - 1];
+    return last ? last.scores.reduce((a, b) => a + b, 0) : null;
+  }, [assessments]);
 
   return (
     <div className="space-y-8">
@@ -44,28 +50,8 @@ export default function Guidebook() {
         icon={<BookOpen className="w-5 h-5" />}
       />
 
-      {/* Heyzine flipbook */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-100">
-          <p className="text-sm font-bold text-slate-800">Cẩm nang FOMO – Bản sách lật trang trực quan</p>
-          <a
-            href="https://heyzine.com/flip-book/e97b50fc14.html"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:underline"
-          >
-            Mở toàn màn hình <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-        <iframe
-          src="https://heyzine.com/flip-book/e97b50fc14.html"
-          className="w-full border-0"
-          style={{ height: "min(70vh, 600px)", minHeight: 480 }}
-          allowFullScreen
-          loading="lazy"
-          title="Cẩm nang FOMO – JOMO flipbook"
-        />
-      </div>
+      {/* Sách lật trang 3D tự xây dựng */}
+      <HandbookFlipbook doneDays={doneDays} lastScore={lastScore} signer={signed} />
 
       {/* FOMO vs JOMO table */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">

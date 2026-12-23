@@ -48,6 +48,17 @@ body {
   }
 }
 
+.notebook-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgba(45, 122, 104, 0.10) 27px,
+    rgba(45, 122, 104, 0.10) 28px
+  );
+  background-position: 0 12px;
+}
+
 @media print {
   .no-print,
   header,
