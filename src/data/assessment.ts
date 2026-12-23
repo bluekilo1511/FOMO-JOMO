@@ -13,7 +13,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm A – Nhận thức & Thái độ về sự ngắt kết nối",
     shortLabel: "Nhóm A",
     icon: "Brain",
-    color: "#1B365D",
+    color: "#1C252C",
     questions: [
       "Em cảm thấy thoải mái và bình tĩnh ngay cả khi không kiểm tra điện thoại/mạng xã hội trong nhiều giờ liền.",
       "Em không cảm thấy lo lắng hay bất an khi thấy bạn bè tham gia các hoạt động hoặc sự kiện mà em không có mặt.",
@@ -27,7 +27,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm B – Khả năng Tự kiểm soát & Quản lý thời gian số",
     shortLabel: "Nhóm B",
     icon: "Timer",
-    color: "#2D7A68",
+    color: "#236B5B",
     questions: [
       "Em tự chủ động giới hạn thời gian sử dụng mạng xã hội hàng ngày (ví dụ: đặt hẹn giờ ứng dụng, tắt máy trước khi ngủ).",
       "Em không bị lôi kéo vào việc lướt mạng xã hội liên tục (doomscrolling) khi đang làm bài tập hoặc ôn thi.",
@@ -41,7 +41,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm C – Trải nghiệm & Kết nối cuộc sống thực tế",
     shortLabel: "Nhóm C",
     icon: "Users",
-    color: "#D96B43",
+    color: "#B84E28",
     questions: [
       "Em ưu tiên dành thời gian trò chuyện trực tiếp, chơi thể thao hoặc tham gia câu lạc bộ hơn là nhắn tin trên mạng.",
       "Em có thể tận hưởng trọn vẹn một chuyến đi chơi/buổi tiệc mà không cần phải chụp ảnh đăng mạng liên tục.",
@@ -80,7 +80,7 @@ export const RESULT_LEVELS = [
     max: 49,
     level: "Mức độ Thấp",
     tag: "Nguy cơ FOMO cao",
-    color: "#D96B43",
+    color: "#B84E28",
     advice:
       "Em đang phụ thuộc nhiều vào mạng xã hội và dễ lo âu khi bỏ lỡ thông tin. Hãy tham gia trọn vẹn mô hình can thiệp và thực hành Cẩm nang FOMO CHECK – JOMO JOURNEY — bắt đầu từ Tuần 1 của Sổ tay 21 ngày.",
   },
@@ -98,7 +98,7 @@ export const RESULT_LEVELS = [
     max: 100,
     level: "Mức độ Cao",
     tag: "Thực hành JOMO tốt",
-    color: "#2D7A68",
+    color: "#236B5B",
     advice:
       "Em có năng lực hành vi số vững vàng, tự chủ trong sử dụng công nghệ và tận hưởng cuộc sống thực tế tốt. Em có thể đảm nhận vai trò Đại sứ JOMO — hãy thử Ngày 20: lan tỏa tinh thần JOMO cho bạn bè!",
   },

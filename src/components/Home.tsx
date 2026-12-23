@@ -34,7 +34,7 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
           <div className="lg:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-5">
               <img src="/assets/school-logo.jpg" alt="Logo Trường THCS Chu Văn An – Ea Kar" className="h-12 w-12 rounded-full object-cover border border-slate-200" />
-              <img src="/logo.png" alt="Rùa JOMO" className="h-12 w-12 rounded-full object-contain bg-[#EAF5F1] border border-[#2D7A68]/20 p-0.5" />
+              <img src="/logo.png" alt="Rùa JOMO" className="h-12 w-12 rounded-full object-contain bg-[#EBF4F1] border border-[#236B5B]/20 p-0.5" />
               <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
                 Dự án KHKT • THCS Chu Văn An – Ea Kar
               </span>
@@ -48,22 +48,22 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
             <div className="mt-6 flex flex-wrap gap-3">
               <button
                 onClick={() => onNavigate("fomo")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#2D7A68] px-6 py-3 text-sm font-bold text-white hover:bg-[#256B5C] transition"
+                className="inline-flex items-center gap-2 rounded-full bg-[#236B5B] px-6 py-3 text-sm font-bold text-white hover:bg-[#256B5C] transition"
               >
                 Bắt đầu Chặng 01 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={() => onNavigate("jomo")}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-[#2D7A68] hover:text-[#2D7A68] transition"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-[#236B5B] hover:text-[#236B5B] transition"
               >
-                Mở Sổ tay 21 ngày
+                Tiếp tục Sổ tay {doneDays > 0 ? `(Ngày ${Math.min(doneDays + 1, 21)}/21)` : "(Ngày 1/21)"}
               </button>
             </div>
           </div>
-          <div className="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-slate-200 bg-[#FAF8F5] p-6 sm:p-8 flex flex-col justify-center">
+          <div className="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-slate-200 bg-[#F8F6F1] p-6 sm:p-8 flex flex-col justify-center">
             <div className="flex items-center gap-2 mb-3">
-              <GraduationCap className="w-4 h-4 text-[#2D7A68]" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#2D7A68]">Đề tài nghiên cứu KHKT</p>
+              <GraduationCap className="w-4 h-4 text-[#236B5B]" />
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#236B5B]">Đề tài nghiên cứu KHKT</p>
             </div>
             <p className="text-sm sm:text-[15px] font-semibold text-slate-800 leading-snug italic">
               "Từ FOMO đến JOMO: Đánh giá tác động của 'Hội chứng sợ bị bỏ lỡ' và xây dựng mô hình can thiệp phát triển năng lực hành vi số ở học sinh bậc THCS"
@@ -113,7 +113,7 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
                   <p className="font-bold text-slate-800 leading-snug">{s.title}</p>
                   <p className="text-sm text-slate-500 mt-1.5 leading-snug">{s.desc}</p>
                   {meta && (
-                    <p className="mt-3 inline-flex items-center rounded-full bg-[#EAF5F1] px-2.5 py-1 text-[11px] font-semibold text-[#2D7A68]">
+                    <p className="mt-3 inline-flex items-center rounded-full bg-[#EBF4F1] px-2.5 py-1 text-[11px] font-semibold text-[#236B5B]">
                       {meta}
                     </p>
                   )}
@@ -129,21 +129,21 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
 
       {/* Teaser FOMO / JOMO */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-[#D96B43]/30 bg-[#FDF1EC] p-6">
-          <h3 className="font-extrabold text-[#C85A32] text-lg">FOMO — Sợ bị bỏ lỡ</h3>
+        <div className="rounded-2xl border border-[#B84E28]/30 bg-[#FAF0EB] p-6">
+          <h3 className="font-extrabold text-[#B84E28] text-lg">FOMO — Sợ bị bỏ lỡ</h3>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
             Fear of Missing Out: nỗi lo rằng người khác đang có trải nghiệm hay hơn mình, khiến em kiểm tra điện thoại liên tục, so sánh bản thân và khó tập trung.
           </p>
-          <button onClick={() => onNavigate("fomo")} className="mt-3 text-sm font-bold text-[#C85A32] hover:underline flex items-center gap-1">
+          <button onClick={() => onNavigate("fomo")} className="mt-3 text-sm font-bold text-[#B84E28] hover:underline flex items-center gap-1">
             Tìm hiểu ở Chặng 01 <ArrowRight className="w-4 h-4" />
           </button>
         </div>
-        <div className="rounded-2xl border border-[#2D7A68]/30 bg-[#EAF5F1] p-6">
-          <h3 className="font-extrabold text-[#2D7A68] text-lg">JOMO — Vui khi được chọn</h3>
+        <div className="rounded-2xl border border-[#236B5B]/30 bg-[#EBF4F1] p-6">
+          <h3 className="font-extrabold text-[#236B5B] text-lg">JOMO — Vui khi được chọn</h3>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
             Joy of Missing Out: niềm vui khi chủ động lựa chọn và không lệ thuộc mạng xã hội — không phải cực đoan tắt máy, mà là làm chủ công nghệ.
           </p>
-          <button onClick={() => onNavigate("jomo")} className="mt-3 text-sm font-bold text-[#2D7A68] hover:underline flex items-center gap-1">
+          <button onClick={() => onNavigate("jomo")} className="mt-3 text-sm font-bold text-[#236B5B] hover:underline flex items-center gap-1">
             Bắt đầu 21 ngày JOMO <ArrowRight className="w-4 h-4" />
           </button>
         </div>

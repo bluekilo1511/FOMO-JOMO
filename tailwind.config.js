@@ -4,11 +4,23 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["'Be Vietnam Pro'", "'Plus Jakarta Sans'", "system-ui", "sans-serif"],
+        sans: ["'Be Vietnam Pro'", "system-ui", "sans-serif"],
+        display: ["'Lora'", "Georgia", "serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       colors: {
-        cream: "#FAF7F2",
+        cream: "#F8F6F1",
         paper: "#FFFFFF",
+        jomo: {
+          DEFAULT: "#236B5B",
+          dark: "#1B5045",
+          light: "#EBF4F1",
+        },
+        fomo: {
+          DEFAULT: "#B84E28",
+          dark: "#96401F",
+          light: "#FAF0EB",
+        },
         teal: {
           50: "#F0FAF7",
           100: "#D9F2EA",
@@ -16,10 +28,10 @@ export default {
           300: "#7CD2B8",
           400: "#45B897",
           500: "#219B7A",
-          600: "#167D63",
-          700: "#146552",
-          800: "#135142",
-          900: "#124438",
+          600: "#236B5B",
+          700: "#1B5045",
+          800: "#17453A",
+          900: "#123B32",
         },
         indigo: {
           50: "#EEF2FF",

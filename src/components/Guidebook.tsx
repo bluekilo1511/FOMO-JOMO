@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { Printer, BookOpen, CalendarCheck, HelpCircle, Award } from "lucide-react";
+import { Printer, BookOpen, HelpCircle, Award, ExternalLink } from "lucide-react";
 import { SectionTitle } from "./ui";
-import HandbookFlipbook from "./HandbookFlipbook";
 import { useLocalStorage } from "../hooks/useLocalStorage";
-import { JOMO_DAYS } from "../data/jomo";
-import { DAY21_COMMITMENT } from "../data/jomo";
+import { useJourney, FOMO_SIGNS } from "../context/JourneyContext";
+import { JOMO_DAYS, DAY21_COMMITMENT } from "../data/jomo";
+import { CUSTOM_FLIPBOOK_URL } from "../data/handbookConfig";
 import type { JomoDayRecord, JomoProfile, AssessmentRecord } from "../types";
 
 const FOMO_VS_JOMO: [string, string, string][] = [
@@ -29,131 +29,191 @@ const PRINCIPLES = [
 
 const WEEK_LABELS = ["Tuần 1: Tỉnh thức số", "Tuần 2: Ranh giới số", "Tuần 3: Tận hưởng & Lan tỏa"];
 
+const SECTIONS = [
+  { id: "map", label: "Bản đồ FOMO – JOMO" },
+  { id: "rules", label: "3 câu hỏi vàng & 5 nguyên tắc" },
+  { id: "journey", label: "Lộ trình 3 tuần" },
+  { id: "mark", label: "Dấu ấn cá nhân" },
+];
+
 export default function Guidebook() {
   const [records] = useLocalStorage<Record<number, JomoDayRecord>>("fomo_jomo", {});
   const [profile] = useLocalStorage<JomoProfile>("fomo_profile", { name: "", grade: "", school: "", social: "", goal: "" });
+  const [assessments] = useLocalStorage<AssessmentRecord[]>("fomo_assessments", []);
+  const { signs } = useJourney();
 
   const doneDays = useMemo(() => Object.values(records).filter((r) => r.done).length, [records]);
   const commitment = records[21]?.answers[records[21].answers.length - 1];
   const signed = commitment?.startsWith("signed:") ? commitment.slice(7) : null;
-  const [assessments] = useLocalStorage<AssessmentRecord[]>("fomo_assessments", []);
-  const lastScore = useMemo(() => {
-    const last = assessments[assessments.length - 1];
-    return last ? last.scores.reduce((a, b) => a + b, 0) : null;
-  }, [assessments]);
+  const last = assessments[assessments.length - 1];
+  const lastScore = last ? last.scores.reduce((a, b) => a + b, 0) : null;
 
   return (
     <div className="space-y-8">
       <SectionTitle
         title="Cẩm nang tổng kết FOMO – JOMO"
-        subtitle="Tài liệu khoa học cô đọng toàn bộ hành trình — có thể in hoặc lưu PDF để đọc lại bất cứ lúc nào."
+        subtitle="Bản cẩm nang điện tử biên tập — đọc trên màn hình hoặc in ra giấy như một ấn phẩm nhỏ của riêng em."
         icon={<BookOpen className="w-5 h-5" />}
       />
 
-      {/* Sách lật trang 3D tự xây dựng */}
-      <HandbookFlipbook doneDays={doneDays} lastScore={lastScore} signer={signed} />
-
-      {/* FOMO vs JOMO table */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h3 className="font-extrabold text-slate-800">Bảng đối chiếu nhanh FOMO – JOMO</h3>
+      {/* Sách lật trang ngoài (khi nhóm đã upload Heyzine cá nhân) */}
+      {CUSTOM_FLIPBOOK_URL ? (
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+            <p className="text-sm font-bold text-slate-800">Cẩm nang FOMO – JOMO bản lật trang</p>
+            <a href={CUSTOM_FLIPBOOK_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#236B5B] hover:underline">
+              Mở toàn màn hình <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+          <iframe src={CUSTOM_FLIPBOOK_URL} className="w-full border-0" style={{ height: "min(70vh, 600px)", minHeight: 480 }} allowFullScreen loading="lazy" title="Cẩm nang FOMO – JOMO flipbook" />
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 text-left">
-                <th className="px-5 py-3 font-bold text-slate-500 text-xs uppercase w-32">Tiêu chí</th>
-                <th className="px-5 py-3 font-bold text-[#C85A32] text-xs uppercase">FOMO</th>
-                <th className="px-5 py-3 font-bold text-[#2D7A68] text-xs uppercase">JOMO</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FOMO_VS_JOMO.map(([k, f, j]) => (
-                <tr key={k} className="border-t border-slate-100 align-top">
-                  <td className="px-5 py-3.5 font-bold text-slate-700 text-xs">{k}</td>
-                  <td className="px-5 py-3.5 text-slate-600 text-[13px] leading-relaxed">{f}</td>
-                  <td className="px-5 py-3.5 text-slate-600 text-[13px] leading-relaxed">{j}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      ) : null}
 
-      {/* 3-week roadmap */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 className="font-extrabold text-slate-800 mb-4 flex items-center gap-2"><CalendarCheck className="w-5 h-5 text-teal-700" /> Sơ đồ lộ trình chuyển đổi 3 tuần</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {WEEK_LABELS.map((w, i) => {
-            const weekDays = JOMO_DAYS.filter((d) => d.week === i + 1);
-            const done = weekDays.filter((d) => records[d.day]?.done).length;
-            return (
-              <div key={w} className="rounded-xl border border-slate-200 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="font-bold text-slate-800 text-sm">{w}</p>
-                  <span className="text-xs font-bold text-teal-700">{done}/7</span>
-                </div>
-                <ul className="text-xs text-slate-500 space-y-1">
-                  {weekDays.slice(0, 3).map((d) => <li key={d.day}>• {d.title}</li>)}
-                  <li className="text-slate-400">… và {weekDays.length - 3} ngày nữa</li>
-                </ul>
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8 items-start">
+        {/* Mục lục sticky */}
+        <nav className="hidden lg:block sticky top-24 space-y-1">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-3">Mục lục</p>
+          {SECTIONS.map((s, i) => (
+            <a key={s.id} href={`#gb-${s.id}`} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-[#EBF4F1] hover:text-[#236B5B] transition">
+              <span className="font-mono text-[11px] text-slate-400">{String(i + 1).padStart(2, "0")}</span>
+              {s.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="space-y-10 min-w-0">
+          {/* 1. Bản đồ FOMO vs JOMO */}
+          <section id="gb-map" className="scroll-mt-24">
+            <h3 className="font-display text-xl font-bold text-slate-800 mb-1">Bản đồ FOMO – JOMO</h3>
+            <p className="text-sm text-slate-500 mb-4">Hai mặt của cùng một chiếc điện thoại — khác nhau ở chỗ ai là người cầm lái.</p>
+            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 text-left">
+                      <th className="px-5 py-3 font-bold text-slate-500 text-xs uppercase w-32">Tiêu chí</th>
+                      <th className="px-5 py-3 font-bold text-[#B84E28] text-xs uppercase">FOMO</th>
+                      <th className="px-5 py-3 font-bold text-[#236B5B] text-xs uppercase">JOMO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {FOMO_VS_JOMO.map(([k, f, j]) => (
+                      <tr key={k} className="border-t border-slate-100 align-top">
+                        <td className="px-5 py-3.5 font-bold text-slate-700 text-xs">{k}</td>
+                        <td className="px-5 py-3.5 text-slate-600 text-[13px] leading-relaxed">{f}</td>
+                        <td className="px-5 py-3.5 text-slate-600 text-[13px] leading-relaxed">{j}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-            );
-          })}
+            </div>
+          </section>
+
+          {/* 2. Quy tắc & nguyên tắc */}
+          <section id="gb-rules" className="scroll-mt-24">
+            <h3 className="font-display text-xl font-bold text-slate-800 mb-4">3 câu hỏi vàng & 5 nguyên tắc làm chủ thế giới số</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                <h4 className="font-bold text-slate-800 mb-3 flex items-center gap-2"><HelpCircle className="w-5 h-5 text-[#236B5B]" /> Quy tắc 3 câu hỏi vàng</h4>
+                <ol className="space-y-2.5">
+                  {GOLDEN_RULES.map((q, i) => (
+                    <li key={i} className="flex gap-3 text-sm text-slate-600">
+                      <span className="w-6 h-6 rounded-full bg-[#EBF4F1] text-[#236B5B] font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
+                      {q}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                <h4 className="font-bold text-slate-800 mb-3">5 nguyên tắc vàng</h4>
+                <ol className="space-y-2.5">
+                  {PRINCIPLES.map((p, i) => (
+                    <li key={i} className="flex gap-3 text-sm text-slate-600">
+                      <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
+                      {p}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. Lộ trình 3 tuần */}
+          <section id="gb-journey" className="scroll-mt-24">
+            <h3 className="font-display text-xl font-bold text-slate-800 mb-1">Lộ trình chuyển đổi 3 tuần</h3>
+            <p className="text-sm text-slate-500 mb-4">Tỉnh thức số → Ranh giới số → Tận hưởng & Lan tỏa.</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {WEEK_LABELS.map((w, i) => {
+                const weekDays = JOMO_DAYS.filter((d) => d.week === i + 1);
+                const done = weekDays.filter((d) => records[d.day]?.done).length;
+                return (
+                  <div key={w} className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="font-bold text-slate-800 text-sm">{w}</p>
+                      <span className="font-mono text-xs font-bold text-[#236B5B]">{done}/7</span>
+                    </div>
+                    <ul className="text-xs text-slate-500 space-y-1">
+                      {weekDays.map((d) => (
+                        <li key={d.day} className="flex gap-1.5">
+                          <span className="font-mono text-slate-300">N{d.day}</span>
+                          <span className="truncate">{d.title}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 4. Dấu ấn cá nhân động */}
+          <section id="gb-mark" className="scroll-mt-24">
+            <h3 className="font-display text-xl font-bold text-slate-800 mb-1">Báo cáo dấu ấn cá nhân</h3>
+            <p className="text-sm text-slate-500 mb-4">Tự tổng hợp từ hành trình của em trên website — Chặng 1, 2 và 5.</p>
+            <div className="rounded-2xl border-2 border-amber-300/70 bg-amber-50/50 p-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl bg-white border border-slate-200 p-3 text-center">
+                  <p className="font-mono text-2xl font-extrabold text-[#236B5B]">{doneDays}<span className="text-sm">/21</span></p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Ngày JOMO hoàn thành</p>
+                </div>
+                <div className="rounded-xl bg-white border border-slate-200 p-3 text-center">
+                  <p className="font-mono text-2xl font-extrabold text-[#236B5B]">{lastScore ?? "—"}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Điểm đánh giá gần nhất</p>
+                </div>
+                <div className="rounded-xl bg-white border border-slate-200 p-3 col-span-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">Dấu hiệu FOMO em đã chọn (Chặng 1)</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {signs.length === 0
+                      ? "Chưa tick dấu hiệu nào — quay lại Chặng 01 để tự nhận diện."
+                      : FOMO_SIGNS.filter((s) => signs.includes(s.id)).map((s) => s.label).join(" • ")}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 rounded-xl bg-white border border-slate-200 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-amber-700 mb-1.5 flex items-center gap-1.5">
+                  <Award className="w-3.5 h-3.5" /> Lời cam kết hành vi số — Ngày 21
+                </p>
+                <p className="text-sm italic text-slate-600 leading-relaxed">"{DAY21_COMMITMENT}"</p>
+                {signed ? (
+                  <p className="text-right text-sm font-bold text-slate-800 mt-2">— {signed}{profile.name ? ` (${profile.name})` : ""}</p>
+                ) : (
+                  <p className="text-xs text-slate-400 mt-2">Chưa ký — cam kết sẽ xuất hiện tại đây sau khi em hoàn thành hành trình 21 ngày.</p>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Golden rules + principles */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="font-extrabold text-slate-800 mb-3 flex items-center gap-2"><HelpCircle className="w-5 h-5 text-[#2D7A68]" /> Quy tắc 3 câu hỏi vàng</h3>
-          <ol className="space-y-2.5">
-            {GOLDEN_RULES.map((q, i) => (
-              <li key={i} className="flex gap-3 text-sm text-slate-600">
-                <span className="w-6 h-6 rounded-full bg-[#EAF5F1] text-[#2D7A68] font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
-                {q}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="font-extrabold text-slate-800 mb-3">5 nguyên tắc vàng làm chủ thế giới số</h3>
-          <ol className="space-y-2.5">
-            {PRINCIPLES.map((p, i) => (
-              <li key={i} className="flex gap-3 text-sm text-slate-600">
-                <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
-                {p}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-
-      {/* Personal mark */}
-      <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/60 p-6">
-        <h3 className="font-extrabold text-slate-800 mb-3 flex items-center gap-2"><Award className="w-5 h-5 text-amber-600" /> Dấu ấn hành trình cá nhân</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="rounded-xl bg-white border border-slate-200 p-3">
-            <p className="text-2xl font-extrabold text-teal-700">{doneDays}/21</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">Ngày đã hoàn thành</p>
-          </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-3">
-            <p className="text-2xl font-extrabold text-teal-700">{profile.name || "—"}</p>
-            <p className="text-[11px] text-slate-500 mt-0.5">Người thực hành</p>
-          </div>
-          <div className="rounded-xl bg-white border border-slate-200 p-3 col-span-2">
-            <p className="text-xs text-slate-600 italic leading-relaxed">
-              {signed ? `"${DAY21_COMMITMENT}" — ${signed}` : "Lời cam kết Ngày 21 sẽ xuất hiện tại đây sau khi em hoàn thành hành trình."}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex justify-center">
+      <div className="flex justify-center no-print">
         <button onClick={() => window.print()} className="btn-primary">
-          <Printer className="w-4 h-4" /> In / Lưu PDF Cẩm nang
+          <Printer className="w-4 h-4" /> In / Lưu PDF Cẩm nang cá nhân
         </button>
       </div>
+      <p className="text-center text-[11px] text-slate-400 -mt-4 print:hidden">
+        Mẹo: dùng Ctrl+P / ⌘P → "Lưu dưới dạng PDF" để giữ một bản cẩm nang riêng của em.
+      </p>
     </div>
   );
 }

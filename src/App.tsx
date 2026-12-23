@@ -8,6 +8,8 @@ import MediaLibrary from "./components/MediaLibrary";
 import Guidebook from "./components/Guidebook";
 import Assessment from "./components/Assessment";
 import JomoCoach from "./components/JomoCoach";
+import PartnersHub from "./components/PartnersHub";
+import { JourneyProvider } from "./context/JourneyContext";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import type { TabId } from "./types";
 import { ASSESSMENT_DIMENSIONS } from "./data/assessment";
@@ -16,7 +18,7 @@ import type { AssessmentRecord, JomoDayRecord, JournalEntry, MailboxPost } from 
 
 const STORAGE_KEYS = [
   "fomo_journal", "fomo_mailbox", "fomo_assessments", "fomo_jomo",
-  "fomo_profile", "fomo_eval_feedback", "fomo_demo_mode",
+  "fomo_profile", "fomo_eval_feedback", "fomo_demo_mode", "fomo_signs",
 ];
 
 function applyDemoData() {
@@ -70,20 +72,23 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] overflow-x-hidden">
+    <JourneyProvider>
+    <div className="min-h-screen flex flex-col bg-[#F8F6F1] overflow-x-hidden">
       <Header active={tab} onSelect={navigate} demoMode={demoMode} onToggleDemo={toggleDemo} />
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8" key={dataVersion}>
         {tab === "home" && <Home onNavigate={navigate} />}
-        {tab === "fomo" && <Encyclopedia />}
+        {tab === "fomo" && <Encyclopedia onNavigate={navigate} />}
         {tab === "jomo" && (
           <JomoJourney jumpDay={jumpDay} onJumpHandled={() => setJumpDay(null)} />
         )}
         {tab === "media" && <MediaLibrary />}
         {tab === "guide" && <Guidebook />}
         {tab === "evaluate" && <Assessment />}
+        {tab === "partners" && <PartnersHub />}
       </main>
       <Footer demoMode={demoMode} onToggleDemo={toggleDemo} />
       <JomoCoach />
     </div>
+    </JourneyProvider>
   );
 }

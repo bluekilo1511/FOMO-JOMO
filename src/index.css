@@ -10,10 +10,18 @@ html {
   scroll-behavior: smooth;
 }
 
+h1, h2, h3, .font-display, blockquote {
+  font-family: "Lora", Georgia, serif;
+}
+
+.num, .tabular-nums {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
 body {
   margin: 0;
-  background-color: #FAF8F5;
-  color: #1E293B;
+  background-color: #F8F6F1;
+  color: #1C252C;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -46,6 +54,70 @@ body {
   .label {
     @apply block text-sm font-semibold text-teal-800 mb-1.5;
   }
+}
+
+.night {
+  --night-bg: #181A1B;
+  --night-surface: #22262B;
+  --night-border: #33383E;
+  background-color: var(--night-bg) !important;
+  color: #E8E4DC;
+}
+.night .card,
+.night .bg-white {
+  background-color: #22262B !important;
+}
+.night .bg-slate-50 {
+  background-color: #1B1E22 !important;
+}
+.night .bg-\[\#F8F6F1\]\/90,
+.night header {
+  background-color: rgba(24, 26, 27, 0.92) !important;
+  border-color: #2E333A !important;
+}
+.night .text-slate-800,
+.night .text-slate-900 {
+  color: #E8E4DC !important;
+}
+.night .text-slate-700 {
+  color: #D8D3C8 !important;
+}
+.night .text-slate-600,
+.night .text-slate-500 {
+  color: #A9B0B8 !important;
+}
+.night .text-slate-400 {
+  color: #7E8790 !important;
+}
+.night .border-slate-200,
+.night .border-slate-100 {
+  border-color: #33383E !important;
+}
+.night .input {
+  background-color: #1B1E22;
+  border-color: #3A4048;
+  color: #E8E4DC;
+}
+.night .notebook-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgba(232, 228, 220, 0.08) 27px,
+    rgba(232, 228, 220, 0.08) 28px
+  );
+}
+.night .bg-\[\#FDFBF7\],
+.night .bg-\[\#F8F6F1\] {
+  background-color: #1E2124 !important;
+}
+.night .bg-\[\#EBF4F1\],
+.night .bg-teal-50 {
+  background-color: #1E2E2A !important;
+}
+.night .bg-\[\#FAF0EB\],
+.night .bg-amber-50 {
+  background-color: #2E241F !important;
 }
 
 .notebook-lines {

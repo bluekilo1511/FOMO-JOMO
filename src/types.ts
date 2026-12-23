@@ -5,6 +5,7 @@ export type TabId =
   | "media"
   | "guide"
   | "evaluate"
+  | "partners"
   // legacy ids kept for unused game/journal components still in repo
   | "game"
   | "encyclopedia"

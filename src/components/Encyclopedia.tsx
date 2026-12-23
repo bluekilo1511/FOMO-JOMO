@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
-import { Search, Bookmark, ChevronDown, BookOpen } from "lucide-react";
+import { Search, Bookmark, ChevronDown, BookOpen, ArrowRight, CheckCircle2, CircleDot } from "lucide-react";
 import { ENC_ENTRIES, ENC_CATEGORIES, entryBranch, type EncCategory } from "../data/encyclopedia";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useJourney, FOMO_SIGNS, priorityDays } from "../context/JourneyContext";
 import { DataIcon, SectionTitle, DisclaimerBanner } from "./ui";
 import SmartFilter from "./SmartFilter";
+import type { TabId } from "../types";
 
-export default function Encyclopedia() {
+export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) => void }) {
+  const { signs, toggleSign } = useJourney();
   const [branch, setBranch] = useState<"fomo" | "jomo">("fomo");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<EncCategory | "all">("all");
@@ -46,11 +49,11 @@ export default function Encyclopedia() {
           onClick={() => { setBranch("fomo"); setCat("all"); }}
           className={`rounded-2xl border px-4 py-3 text-left transition ${
             branch === "fomo"
-              ? "border-[#D96B43] bg-[#FDF1EC]"
-              : "border-slate-200 bg-white hover:border-[#D96B43]/50"
+              ? "border-[#B84E28] bg-[#FAF0EB]"
+              : "border-slate-200 bg-white hover:border-[#B84E28]/50"
           }`}
         >
-          <p className={`text-sm font-bold ${branch === "fomo" ? "text-[#C85A32]" : "text-slate-500"}`}>
+          <p className={`text-sm font-bold ${branch === "fomo" ? "text-[#B84E28]" : "text-slate-500"}`}>
             Bách khoa FOMO
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
@@ -61,11 +64,11 @@ export default function Encyclopedia() {
           onClick={() => { setBranch("jomo"); setCat("all"); }}
           className={`rounded-2xl border px-4 py-3 text-left transition ${
             branch === "jomo"
-              ? "border-[#2D7A68] bg-[#EAF5F1]"
-              : "border-slate-200 bg-white hover:border-[#2D7A68]/50"
+              ? "border-[#236B5B] bg-[#EBF4F1]"
+              : "border-slate-200 bg-white hover:border-[#236B5B]/50"
           }`}
         >
-          <p className={`text-sm font-bold ${branch === "jomo" ? "text-[#2D7A68]" : "text-slate-500"}`}>
+          <p className={`text-sm font-bold ${branch === "jomo" ? "text-[#236B5B]" : "text-slate-500"}`}>
             Bách khoa JOMO
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
@@ -73,6 +76,61 @@ export default function Encyclopedia() {
           </p>
         </button>
       </div>
+
+      {/* Tự nhận diện dấu hiệu FOMO — chỉ hiện ở nhánh FOMO */}
+      {branch === "fomo" && (
+        <div className="rounded-2xl border border-[#B84E28]/25 bg-[#FAF0EB]/50 p-5">
+          <p className="text-sm font-extrabold text-[#B84E28] flex items-center gap-2">
+            <CircleDot className="w-4 h-4" /> Dấu hiệu FOMO của chính em
+          </p>
+          <p className="text-xs text-slate-500 mt-1 mb-4">
+            Tick những dấu hiệu em hay gặp — hệ thống sẽ gợi ý ưu tiên ngày thực hành phù hợp ở Chặng 2.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {FOMO_SIGNS.map((s) => {
+              const active = signs.includes(s.id);
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => toggleSign(s.id)}
+                  className={`text-left rounded-xl border px-3.5 py-3 transition ${
+                    active ? "border-[#B84E28] bg-white" : "border-slate-200 bg-white/70 hover:border-[#B84E28]/50"
+                  }`}
+                >
+                  <span className="flex items-start gap-2.5">
+                    {active
+                      ? <CheckCircle2 className="w-4 h-4 text-[#B84E28] shrink-0 mt-0.5" />
+                      : <CircleDot className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />}
+                    <span>
+                      <span className={`block text-sm font-bold leading-snug ${active ? "text-[#B84E28]" : "text-slate-700"}`}>{s.label}</span>
+                      <span className="block text-[11px] text-slate-500 mt-0.5 leading-snug">{s.hint}</span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {signs.length > 0 && (() => {
+            const dayCount = priorityDays(signs).size;
+            return (
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#236B5B]/25 bg-[#EBF4F1] px-4 py-3">
+              <p className="text-xs sm:text-sm text-slate-700 flex-1 leading-relaxed">
+                Dựa trên <strong className="text-[#236B5B]">{signs.length} dấu hiệu</strong> bạn chọn ({dayCount} ngày liên quan),
+                Chặng 2 đã đánh dấu ưu tiên các ngày phù hợp nhất cho bạn.
+              </p>
+              {onNavigate && (
+                <button
+                  onClick={() => onNavigate("jomo")}
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#236B5B] px-4 py-2 text-xs font-bold text-white hover:bg-[#1B5045] transition"
+                >
+                  Đến Chặng 2 <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            );
+          })()}
+        </div>
+      )}
 
       {/* Search + filters */}
       <div className="card p-4 space-y-3">

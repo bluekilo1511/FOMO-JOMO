@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  Home, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, RotateCcw, Sparkles,
+  Home, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, RotateCcw, Sparkles, Users, Moon, Sun,
 } from "lucide-react";
 import type { TabId } from "../types";
 
@@ -11,7 +11,35 @@ export const TABS: { id: TabId; label: string; shortLabel: string; step?: string
   { id: "media", label: "Podcast & Video", shortLabel: "Podcast", step: "03", icon: Podcast },
   { id: "guide", label: "Cẩm nang tổng kết", shortLabel: "Cẩm nang", step: "04", icon: LibraryBig },
   { id: "evaluate", label: "Đánh giá sau trải nghiệm", shortLabel: "Đánh giá", step: "05", icon: ClipboardCheck },
+  { id: "partners", label: "Giáo viên & Phụ huynh", shortLabel: "GV & PH", icon: Users },
 ];
+
+function NightToggle() {
+  const [night, setNight] = useState(() => {
+    try { return localStorage.getItem("fomo_night") === "1"; } catch { return false; }
+  });
+  const toggle = () => {
+    const next = !night;
+    setNight(next);
+    document.documentElement.classList.toggle("night", next);
+    try { localStorage.setItem("fomo_night", next ? "1" : "0"); } catch { /* ignore */ }
+  };
+  // Khôi phục trạng thái khi mount
+  useEffect(() => {
+    if (night) document.documentElement.classList.add("night");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <button
+      onClick={toggle}
+      title={night ? "Tắt chế độ đọc ban đêm" : "Chế độ đọc ban đêm (Êm mắt)"}
+      className="p-2 rounded-full border border-slate-200 bg-white text-slate-500 hover:border-slate-400 transition"
+      aria-label="Chế độ đọc ban đêm"
+    >
+      {night ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+    </button>
+  );
+}
 
 export default function Header({
   active,
@@ -33,7 +61,7 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
+    <header className="sticky top-0 z-40 bg-[#F8F6F1]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-3">
           <button onClick={() => go("home")} className="flex items-center gap-2.5 shrink-0">
@@ -49,7 +77,7 @@ export default function Header({
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
-            {TABS.map((t) => (
+            {TABS.filter((t) => t.id !== "partners").map((t) => (
               <button
                 key={t.id}
                 onClick={() => go(t.id)}
@@ -66,6 +94,18 @@ export default function Header({
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => go("partners")}
+              title="Giáo viên & Phụ huynh"
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
+                active === "partners"
+                  ? "bg-slate-700 text-white border-slate-700"
+                  : "text-slate-600 border-slate-200 hover:border-slate-400 bg-white"
+              }`}
+            >
+              <Users className="w-4 h-4" /> GV & PH
+            </button>
+            <NightToggle />
             <button
               onClick={onToggleDemo}
               title={demoMode ? "Tắt dữ liệu mẫu" : "Bật dữ liệu mẫu"}

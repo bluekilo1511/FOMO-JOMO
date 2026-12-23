@@ -3,7 +3,7 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell,
 } from "recharts";
-import { ClipboardCheck, History, Play, RotateCcw, Sparkles, Send } from "lucide-react";
+import { ClipboardCheck, History, Play, RotateCcw, Sparkles, Send, Printer } from "lucide-react";
 import { ASSESSMENT_DIMENSIONS, SCALE_LABELS, RESULT_LEVELS } from "../data/assessment";
 import type { AssessmentRecord } from "../types";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -123,9 +123,9 @@ export default function Assessment() {
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={radarData} outerRadius="72%">
                     <PolarGrid stroke="#d7ddd9" />
-                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#1E293B", fontWeight: 600 }} />
+                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#1C252C", fontWeight: 600 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar dataKey="score" stroke="#2D7A68" fill="#2D7A68" fillOpacity={0.3} strokeWidth={2} />
+                    <Radar dataKey="score" stroke="#236B5B" fill="#236B5B" fillOpacity={0.3} strokeWidth={2} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
@@ -160,7 +160,7 @@ export default function Assessment() {
                   <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#eef1ee" horizontal={false} />
                     <XAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-                    <YAxis type="category" dataKey="name" width={52} tick={{ fontSize: 11, fill: "#1E293B" }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="name" width={52} tick={{ fontSize: 11, fill: "#1C252C" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #d7ddd9", fontSize: 12 }} />
                     <Bar dataKey="value" radius={[0, 6, 6, 0]}>
                       {barData.map((b) => <Cell key={b.name} fill={b.fill} />)}
@@ -201,7 +201,10 @@ export default function Assessment() {
               }
               className="btn-primary"
             >
-              <Sparkles className="w-4 h-4" /> Nhờ Rùa JOMO phân tích & gợi ý riêng
+              <Sparkles className="w-4 h-4" /> Nhờ Rùa JOMO phân tích chuyên sâu
+            </button>
+            <button onClick={() => window.print()} className="btn-secondary">
+              <Printer className="w-4 h-4" /> In / Lưu phiếu kết quả
             </button>
             <button onClick={reset} className="btn-secondary">
               <RotateCcw className="w-4 h-4" /> Làm lại
@@ -222,7 +225,7 @@ export default function Assessment() {
                 <XAxis dataKey="date" tickFormatter={(t) => new Date(t).toLocaleDateString("vi-VN")} tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip labelFormatter={(t) => new Date(t as number).toLocaleDateString("vi-VN")} />
-                <Bar dataKey="scores" name="Tổng" fill="#2D7A68" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="scores" name="Tổng" fill="#236B5B" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

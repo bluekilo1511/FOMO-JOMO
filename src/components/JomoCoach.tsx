@@ -28,6 +28,7 @@ function buildContext() {
   const assessments = readJson<AssessmentRecord[]>("fomo_assessments", []);
   const journal = readJson<JournalEntry[]>("fomo_journal", []);
   const jomo = readJson<Record<string, JomoDayRecord>>("fomo_jomo", {});
+  const signs = readJson<string[]>("fomo_signs", []);
   const latestAssessment = assessments[assessments.length - 1];
   const latestJournal = journal[journal.length - 1];
   const doneDays = Object.values(jomo).filter((d) => d.done).length;
@@ -39,6 +40,7 @@ function buildContext() {
       ? { tinhHuong: latestJournal.situation, camXuc: latestJournal.emotion, hanhVi: latestJournal.behavior, trigger: latestJournal.trigger }
       : null,
     ngayJomoDaHoanThanh: doneDays,
+    dauHieuFomoDaChon: signs,
   };
 }
 
