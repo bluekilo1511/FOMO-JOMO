@@ -23,13 +23,24 @@ export default function Footer({
           </div>
         </div>
 
+        <div className="rounded-2xl border border-slate-200 bg-[#FAF8F5] p-5 flex flex-col sm:flex-row items-start gap-4">
+          <img src="/assets/school-logo.jpg" alt="Logo Trường THCS Chu Văn An – Ea Kar" className="h-16 w-16 rounded-xl object-cover border border-slate-200 shrink-0" />
+          <div className="text-sm text-slate-600 leading-relaxed">
+            <p className="font-bold text-slate-800 mb-1">Đề tài nghiên cứu khoa học</p>
+            <p className="italic text-slate-700">"Từ FOMO đến JOMO: Đánh giá tác động của 'Hội chứng sợ bị bỏ lỡ' và xây dựng mô hình can thiệp phát triển năng lực hành vi số ở học sinh bậc THCS"</p>
+            <p className="mt-1">Lĩnh vực: Xã hội và Hành vi • Đối tượng: Học sinh lớp 6–9 • Năm học 2025 – 2026</p>
+            <p className="mt-1">Tác giả: <strong>Nguyễn Bùi Minh Tuấn</strong>, <strong>Phan Lê Hoàng Bách</strong> — Giáo viên hướng dẫn: <strong>Võ Thị Kim Anh</strong></p>
+            <p>Trường THCS Chu Văn An – Ea Kar</p>
+          </div>
+        </div>
+
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm text-teal-700">
             <img src="/logo.png" alt="Logo rùa" className="h-8 w-8 rounded-lg object-contain bg-white border border-teal-100" />
             <Heart className="w-4 h-4 text-rose-500" />
             <span>FOMO CHECK – JOMO JOURNEY • Hiểu mình, làm chủ thế giới số</span>
           </div>
-          <button onClick={onToggleDemo} className="btn-secondary !py-2 !px-4 text-xs">
+          <button onClick={onToggleDemo} className="btn-secondary !py-2 !px-4 text-xs no-print">
             {demoMode ? <RotateCcw className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
             {demoMode ? "Xóa dữ liệu mẫu & dữ liệu của em" : "Bật chế độ dữ liệu mẫu"}
           </button>

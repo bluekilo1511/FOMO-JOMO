@@ -229,4 +229,49 @@ export const ENC_ENTRIES: EncEntry[] = [
       "Nhớ: mọi cảm xúc của em đều hợp lệ và xứng đáng được lắng nghe.",
     ],
   },
+  {
+    id: "jomo-signs",
+    category: "signs",
+    title: "Biểu hiện sống JOMO",
+    icon: "BellOff",
+    summary: "Những thói quen nhỏ tạo nên sự tự do số.",
+    content: [
+      "JOMO không phải là bỏ hẳn mạng xã hội — mà là làm chủ công nghệ. Những biểu hiện điển hình: tắt thông báo không khẩn cấp và chỉ kiểm tra điện thoại theo khung giờ em tự đặt.",
+      "Đặt 'vùng không điện thoại': phòng ngủ, bàn học, giờ ăn cơm — nơi điện thoại không được phép xuất hiện.",
+      "Tận hưởng đời thực mà không cần check-in: chơi thể thao, đọc sách, vẽ, đi dạo — và thấy đủ vui mà không cần đăng lên mạng.",
+      "Biết nói 'KHÔNG' với trào lưu vô bổ, biết hài lòng với tiến bộ của chính mình thay vì so sánh với người khác.",
+    ],
+  },
+  {
+    id: "jomo-benefits",
+    category: "proscons",
+    title: "Tác động tích cực của JOMO",
+    icon: "Heart",
+    summary: "Sống chậm lại — sống sâu hơn.",
+    content: [
+      "Tâm trí bình an hơn: ít bị kéo vào vòng lặp so sánh, ít bồn chồn khi không có thông báo mới.",
+      "Học tập sâu và hiệu quả hơn nhờ khả năng tập trung được rèn luyện mỗi ngày.",
+      "Ngủ ngon hơn rõ rệt khi điện thoại được sạc xa giường và màn hình tắt trước giờ ngủ.",
+      "Gắn kết chiều sâu với gia đình và bạn bè — những cuộc trò chuyện trực tiếp không thể thay thế bằng tin nhắn.",
+      "Phát triển năng lực hành vi số an toàn: biết chọn lọc, biết từ chối, biết tôn trọng bản thân và người khác.",
+    ],
+  },
 ];
+
+// Phân nhánh Bách khoa: FOMO (cam) đối xứng JOMO (xanh ngọc). Entry không liệt kê thuộc cả hai.
+export const ENC_BRANCH: Record<string, "fomo" | "jomo" | "both"> = {
+  "what-fomo": "fomo",
+  "what-jomo": "jomo",
+  "jomo-signs": "jomo",
+  "jomo-benefits": "jomo",
+  "sign-emotion": "fomo",
+  "sign-thought": "fomo",
+  "sign-behavior": "fomo",
+  "trigger-compare": "fomo",
+  "trigger-peer": "fomo",
+  "trigger-notify": "fomo",
+};
+
+export function entryBranch(id: string): "fomo" | "jomo" | "both" {
+  return ENC_BRANCH[id] ?? "both";
+}

@@ -12,8 +12,8 @@ html {
 
 body {
   margin: 0;
-  background-color: #faf7f2;
-  color: #134438;
+  background-color: #FAF8F5;
+  color: #1E293B;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -49,7 +49,16 @@ body {
 }
 
 @media print {
-  .no-print {
+  .no-print,
+  header,
+  footer .no-print {
     display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .card {
+    box-shadow: none !important;
+    break-inside: avoid;
   }
 }

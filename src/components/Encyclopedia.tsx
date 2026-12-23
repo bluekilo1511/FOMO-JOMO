@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Search, Bookmark, ChevronDown, BookOpen } from "lucide-react";
-import { ENC_ENTRIES, ENC_CATEGORIES, type EncCategory } from "../data/encyclopedia";
+import { ENC_ENTRIES, ENC_CATEGORIES, entryBranch, type EncCategory } from "../data/encyclopedia";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { DataIcon, SectionTitle, DisclaimerBanner } from "./ui";
 import SmartFilter from "./SmartFilter";
 
 export default function Encyclopedia() {
+  const [branch, setBranch] = useState<"fomo" | "jomo">("fomo");
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<EncCategory | "all">("all");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -13,6 +14,8 @@ export default function Encyclopedia() {
 
   const filtered = useMemo(() => {
     return ENC_ENTRIES.filter((e) => {
+      const b = entryBranch(e.id);
+      if (b !== "both" && b !== branch) return false;
       const matchCat = cat === "all" || e.category === cat;
       const q = query.trim().toLowerCase();
       const matchQ =
@@ -22,7 +25,7 @@ export default function Encyclopedia() {
         e.content.some((c) => c.toLowerCase().includes(q));
       return matchCat && matchQ;
     });
-  }, [query, cat]);
+  }, [query, cat, branch]);
 
   const toggleBookmark = (id: string) => {
     setBookmarks((prev) => (prev.includes(id) ? prev.filter((b) => b !== id) : [...prev, id]));
@@ -31,11 +34,45 @@ export default function Encyclopedia() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Bách khoa FOMO"
-        subtitle="Cẩm nang tương tác về FOMO & JOMO — tìm hiểu, nhận diện và ứng phó cùng nhau."
+        title="Bách khoa FOMO & JOMO"
+        subtitle="Cẩm nang tương tác — tìm hiểu, nhận diện và ứng phó cùng nhau."
         icon={<BookOpen className="w-5 h-5" />}
       />
       <DisclaimerBanner compact />
+
+      {/* Hai nhánh đối xứng: FOMO (cam) — JOMO (xanh ngọc) */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={() => { setBranch("fomo"); setCat("all"); }}
+          className={`rounded-2xl border px-4 py-3 text-left transition ${
+            branch === "fomo"
+              ? "border-[#D96B43] bg-[#FDF1EC]"
+              : "border-slate-200 bg-white hover:border-[#D96B43]/50"
+          }`}
+        >
+          <p className={`text-sm font-bold ${branch === "fomo" ? "text-[#C85A32]" : "text-slate-500"}`}>
+            Bách khoa FOMO
+          </p>
+          <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+            Nhận diện, hiểu nguyên nhân và tác động của hội chứng sợ bị bỏ lỡ.
+          </p>
+        </button>
+        <button
+          onClick={() => { setBranch("jomo"); setCat("all"); }}
+          className={`rounded-2xl border px-4 py-3 text-left transition ${
+            branch === "jomo"
+              ? "border-[#2D7A68] bg-[#EAF5F1]"
+              : "border-slate-200 bg-white hover:border-[#2D7A68]/50"
+          }`}
+        >
+          <p className={`text-sm font-bold ${branch === "jomo" ? "text-[#2D7A68]" : "text-slate-500"}`}>
+            Bách khoa JOMO
+          </p>
+          <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+            Niềm vui khi chủ động lựa chọn — sống chủ động cùng công nghệ.
+          </p>
+        </button>
+      </div>
 
       {/* Search + filters */}
       <div className="card p-4 space-y-3">
@@ -53,10 +90,14 @@ export default function Encyclopedia() {
             onClick={() => setCat("all")}
             className={`chip shrink-0 ${cat === "all" ? "bg-teal-600 border-teal-600 text-white" : "bg-white border-teal-200 text-teal-700 hover:border-teal-400"}`}
           >
-            Tất cả ({ENC_ENTRIES.length})
+            Tất cả ({ENC_ENTRIES.filter((e) => { const b = entryBranch(e.id); return b === "both" || b === branch; }).length})
           </button>
           {ENC_CATEGORIES.map((c) => {
-            const count = ENC_ENTRIES.filter((e) => e.category === c.id).length;
+            const count = ENC_ENTRIES.filter((e) => {
+              const b = entryBranch(e.id);
+              return e.category === c.id && (b === "both" || b === branch);
+            }).length;
+            if (count === 0) return null;
             return (
               <button
                 key={c.id}

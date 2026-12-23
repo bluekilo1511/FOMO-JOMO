@@ -50,7 +50,7 @@ const QUICK_CHIPS = [
 
 const WELCOME: ChatMsg = {
   role: "assistant",
-  text: "Chào bạn! Mình là Rùa JOMO 🐢 – người bạn đồng hành nhỏ trên hành trình bớt sợ bỏ lỡ và tìm lại niềm vui ở hiện tại. Bạn cứ hỏi mình bất cứ điều gì về FOMO/JOMO nhé!",
+  text: "Chào bạn! Mình là Rùa JOMO — Người bạn đồng hành tâm lí của bạn trong hành trình bớt sợ bỏ lỡ và tìm lại niềm vui ở hiện tại. Bạn cứ hỏi mình bất cứ điều gì về FOMO/JOMO nhé!",
 };
 
 export default function JomoCoach() {
@@ -122,14 +122,14 @@ export default function JomoCoach() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white shadow-2xl overflow-hidden flex flex-col"
+            className="fixed bottom-20 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white shadow-2xl overflow-hidden flex flex-col print:hidden"
             style={{ maxHeight: "min(70vh, 560px)" }}
           >
             <div className="flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-3 text-white">
               <img src="/logo.png" alt="Rùa JOMO" className="h-8 w-8 rounded-full bg-white/90 object-contain p-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm leading-tight">Rùa JOMO</p>
-                <p className="text-[10px] text-emerald-50/90 leading-tight">Trợ lý giáo dục đồng hành của bạn</p>
+                <p className="text-[10px] text-emerald-50/90 leading-tight">Người bạn đồng hành tâm lí</p>
               </div>
               <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg hover:bg-white/20" aria-label="Đóng">
                 <X className="h-4 w-4" />
@@ -209,7 +209,7 @@ export default function JomoCoach() {
         onClick={() => setOpen((o) => !o)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 h-14 w-14 rounded-full shadow-xl border-2 border-emerald-200 bg-white flex items-center justify-center overflow-hidden"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 h-14 w-14 rounded-full shadow-xl border-2 border-emerald-200 bg-white flex items-center justify-center overflow-hidden print:hidden"
         aria-label="Mở Trợ lý Rùa JOMO"
       >
         {open ? (
