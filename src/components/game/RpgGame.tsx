@@ -64,8 +64,11 @@ const FEED_POSTS = [
 ];
 
 interface Particle { x: number; y: number; vx: number; vy: number; life: number }
+type Face = "down" | "up" | "left" | "right";
+const FACE_ROW: Record<Face, number> = { down: 0, left: 1, right: 2, up: 3 };
+
 interface GState {
-  x: number; y: number; faceLeft: boolean; moving: boolean; walkPhase: number;
+  x: number; y: number; face: Face; moving: boolean; walkPhase: number; animT: number;
   target: { x: number; y: number } | null; arriveObj: ObjId | "";
   near: Obj | null;
   phase: number; focus: number; mood: number; energy: number;
@@ -73,7 +76,9 @@ interface GState {
   studying: boolean; phoneMode: "none" | "chat" | "feed" | "video";
   dnd: boolean; chatIdx: number; feedIdx: number; videoCount: number;
   lampOn: boolean; sleepT: number; done: boolean;
-  particles: Particle[];
+  particles: Particle[]; bubbles: { x: number; y: number; t: number; txt: string }[];
+  thoughts: number; clockOverride: string; bubbleT: number;
+  phoneCarried: boolean; holdingPhone: boolean;
   scaleX: number; scaleY: number; // px per 1%
 }
 interface Dlg { name: string; text: string; choices?: { label: string; act: string }[] }
@@ -96,33 +101,43 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [dndUI, setDndUI] = useState(false);
+  const [guitarOpen, setGuitarOpen] = useState(false);
+  const [guitarStep, setGuitarStep] = useState(0);
+  const [dodge, setDodge] = useState({ x: 50, y: 50, count: 0 });
   const [hud, setHud] = useState({ t: "19:30", focus: 0, mood: 70, energy: 90, stickers: 0, phase: 0 });
   const [showSummary, setShowSummary] = useState(false);
   const [tip, setTip] = useState("");
 
   const G = useRef<GState>({
-    x: 50, y: 66, faceLeft: false, moving: false, walkPhase: 0,
+    x: 50, y: 66, face: "down", moving: false, walkPhase: 0, animT: 0,
     target: null, arriveObj: "", near: null, phase: 0,
     focus: 0, mood: 70, energy: 90, stickers: [], flags: {},
     studying: false, phoneMode: "none", dnd: false, chatIdx: 0, feedIdx: 0, videoCount: 0,
-    lampOn: true, sleepT: 0, done: false, particles: [], scaleX: 9.6, scaleY: 5.4,
+    lampOn: true, sleepT: 0, done: false, particles: [], bubbles: [],
+    thoughts: 0, clockOverride: "", bubbleT: 0, phoneCarried: false, holdingPhone: false,
+    scaleX: 9.6, scaleY: 5.4,
   });
   const keys = useRef<Record<string, boolean>>({});
-  const imgs = useRef<{ bg: HTMLImageElement; girl: HTMLImageElement; boy: HTMLImageElement } | null>(null);
+  const imgs = useRef<{ bg: HTMLImageElement; girl: HTMLImageElement; boy: HTMLImageElement; girlSheet: HTMLImageElement; boySheet: HTMLImageElement } | null>(null);
   const raf = useRef(0); const last = useRef(0); const hudT = useRef(0);
 
   useEffect(() => {
     const mk = (src: string) => { const i = new Image(); i.src = src; return i; };
-    imgs.current = { bg: mk("/assets/game/room-bg.png"), girl: mk("/assets/game/char-girl.png"), boy: mk("/assets/game/char-boy.png") };
+    imgs.current = {
+      bg: mk("/assets/game/room-bg.png"), girl: mk("/assets/game/char-girl.png"), boy: mk("/assets/game/char-boy.png"),
+      girlSheet: mk("/assets/game/char-girl-sheet.png"), boySheet: mk("/assets/game/char-boy-sheet.png"),
+    };
   }, []);
 
   const reset = useCallback(() => {
     G.current = {
-      x: 50, y: 66, faceLeft: false, moving: false, walkPhase: 0,
+      x: 50, y: 66, face: "down", moving: false, walkPhase: 0, animT: 0,
       target: null, arriveObj: "", near: null, phase: 0,
       focus: 0, mood: 70, energy: 90, stickers: [], flags: {},
       studying: false, phoneMode: "none", dnd: false, chatIdx: 0, feedIdx: 0, videoCount: 0,
-      lampOn: true, sleepT: 0, done: false, particles: [], scaleX: 9.6, scaleY: 5.4,
+      lampOn: true, sleepT: 0, done: false, particles: [], bubbles: [],
+      thoughts: 0, clockOverride: "", bubbleT: 0, phoneCarried: false, holdingPhone: false,
+      scaleX: 9.6, scaleY: 5.4,
     };
     setDlg(null); setPhoneOpen(false); setShowSummary(false); setTip(""); setStarted(false); setGender(null); setDndUI(false);
   }, []);
@@ -142,7 +157,7 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
 
   const checkCh2Done = useCallback(() => {
     const g = G.current;
-    if (g.phase === 1 && (g.flags.guitar || g.flags.door) && !g.stickers.includes("🌱")) {
+    if (g.phase === 1 && g.thoughts === 0 && (g.flags.guitarDone || g.flags.door) && !g.stickers.includes("🌱")) {
       addSticker("🌱"); setPhase(2);
       setTimeout(() => say({ name: pname || "Mình", text: "21:45 rồi, khuya dần... Mình đói quá nên lên giường nghỉ một chút. Mai kiểm tra xong rồi tính tiếp!", choices: [{ label: "Lên giường", act: "toBed" }] }), 600);
     }
@@ -194,6 +209,11 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
             { label: "🛏️ Lên giường thôi", act: "toBed" },
             { label: "📱 Lướt thêm 1 clip", act: "video1" },
           ]});
+        } else if (g.phase === 2 && g.holdingPhone) {
+          say({ name, text: "Đặt điện thoại lên bàn học, cách giường thật xa nhé?", choices: [
+            { label: "📵 Đặt lên bàn học", act: "placePhone" },
+            { label: "Cầm tiếp", act: "none" },
+          ]});
         } else {
           say({ name, text: "Tối nay mình đã cố gắng rất nhiều rồi!" });
         }
@@ -211,14 +231,10 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
           ]});
           openPhone("feed");
         } else if (g.phase === 2) {
-          if (g.flags.phoneDown) {
-            say({ name, text: "Điện thoại đang ở bàn học rồi, yên tâm ngủ đi." });
+          if (g.holdingPhone) {
+            say({ name, text: "Điện thoại đang trên tay mình rồi, đi đặt lên bàn học xa giường thôi." });
           } else if (g.flags.videoPeek) {
-            g.energy = Math.max(10, g.energy - 4); g.mood = Math.max(10, g.mood - 4);
-            say({ name, text: "Clip này cũng hay thật... nhưng đã 23:15 rồi, mai còn đi học sớm!", choices: [
-              { label: "📵 Đặt điện thoại xuống", act: "phoneDown" },
-              { label: "📱 Xem thêm 1 clip", act: "videoMore" },
-            ]});
+            openPhone("video");
           } else {
             g.flags.videoPeek = true; openPhone("video");
           }
@@ -228,7 +244,12 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
         break;
       }
       case "shelf": {
-        if (g.phase === 0 && g.focus >= 100 && !g.flags.phoneStored) {
+        if (g.phase === 0 && g.phoneCarried) {
+          say({ name, text: "Đặt điện thoại lên kệ sách cho xa tầm tay nhé?", choices: [
+            { label: "📱 Đặt xuống đây", act: "storePhone" },
+            { label: "Để trong tay đã", act: "none" },
+          ]});
+        } else if (g.phase === 0 && g.focus >= 100 && !g.flags.phoneStored) {
           say({ name, text: "Kệ sách cao quá, khó với... À mà để cất điện thoại xa tầm tay thì được!", choices: [
             { label: "📱 Cất điện thoại vào kệ", act: "storePhone" },
             { label: "Để yên", act: "none" },
@@ -243,27 +264,37 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
       }
       case "guitar": {
         if (g.phase >= 1) {
-          sfx.guitar(); g.mood = Math.min(100, g.mood + 15); g.energy = Math.min(100, g.energy + 8);
-          g.flags.guitar = true; checkCh2Done();
-          say({ name, text: "🎵 Gảy vài nốt đàn... cảm giác nhẹ nhõm hẳn ra! Âm nhạc xả stress thật đấy.", choices: [{ label: "Tuyệt quá!", act: "none" }] });
+          if (g.thoughts > 0) {
+            setGuitarOpen(true); setGuitarStep(0); sfx.pop();
+            say({ name, text: "Đàn guitar đây rồi! Gảy đúng 4 nốt theo thứ tự sáng lên để xua tan những suy nghĩ tiêu cực nhé 🎵", choices: [{ label: "Bắt đầu gảy!", act: "none" }] });
+          } else {
+            sfx.guitar(); g.mood = Math.min(100, g.mood + 10);
+            say({ name, text: "🎵 Lại gảy vài nốt nữa... lòng mình thấy nhẹ nhõm hẳn!", choices: [{ label: "Tuyệt quá!", act: "none" }] });
+          }
         } else say({ name, text: "Đàn guitar đẹp quá, nhưng giờ ôn bài đã!" });
         break;
       }
       case "door": {
-        if (g.phase >= 1 && g.mood < 50) {
-          g.mood = Math.min(100, g.mood + 20); g.flags.door = true; checkCh2Done();
-          say({ name, text: "Mình nhắn cho bạn thân: 'Mai đi học sớm ăn sáng trực tiếp nhé!' Bạn ấy rep ngay: 'Okê! 6h30 gặp nhau!' — nói chuyện trực tiếp ấm áp hơn lướt story nhiều 🌱", choices: [{ label: "Cảm thấy khá hơn rồi", act: "none" }] });
+        if (g.phase >= 1 && g.thoughts > 0) {
+          say({ name, text: "Ra cửa nói chuyện trực tiếp với người thân cũng là cách xả stress lành mạnh đó. Mình chọn cách nào?", choices: [
+            { label: "💬 Xuống nói chuyện với bố mẹ", act: "doorMom" },
+            { label: "📱 Nhắn rủ bạn thân mai ăn sáng", act: "doorFriend" },
+          ]});
         } else if (g.phase >= 1) {
           say({ name, text: "Ra cửa nói chuyện với bố mẹ hoặc hẹn bạn đi chơi trực tiếp cũng là cách xả stress lành mạnh đó!" });
         } else say({ name, text: "Tối nay ở nhà ôn bài thôi, không đi đâu!" });
         break;
       }
       case "bed": {
-        if (g.phase === 2 && g.flags.phoneDown && !g.lampOn) {
+        if (g.phase === 2 && !g.flags.videoPeek) {
+          g.flags.videoPeek = true; openPhone("video");
+          say({ name, text: "Lên giường rồi nhưng điện thoại cứ sáng màn hình dụ mình 'xem nốt 1 clip'. Khuya rồi đó...", choices: [{ label: "Xem sao nào 📱", act: "none" }] });
+        } else if (g.phase === 2 && !g.flags.phoneDown) {
+          say({ name, text: "Chưa ngủ được! Nhớ đặt điện thoại lên Bàn học và tắt Đèn bàn đã rồi quay lại nhé.", choices: [{ label: "Đi làm ngay", act: "none" }] });
+        } else if (g.phase === 2 && g.lampOn) {
+          say({ name, text: "Đèn còn sáng quá, tắt đèn bàn trước khi ngủ nhé 💡", choices: [{ label: "Đi tắt đèn", act: "none" }] });
+        } else if (g.phase === 2 && g.flags.phoneDown && !g.lampOn) {
           say({ name, text: "Phòng tối ấm, điện thoại ở xa... mình ngủ thôi. Ngủ ngon! 🌙", choices: [{ label: "Zzz...", act: "sleep" }] });
-        } else if (g.phase === 2) {
-          const missing = [!g.flags.phoneDown && "đặt điện thoại lên Bàn học", g.lampOn && "tắt Đèn bàn"].filter(Boolean).join(" và ");
-          say({ name, text: `Chưa ngủ được! Nhớ ${missing} đã rồi quay lại nhé.` });
         } else {
           say({ name, text: "Giường êm quá... nhưng còn sớm, mình học bài đã." });
         }
@@ -287,7 +318,14 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
         break;
       }
       case "wardrobe": {
-        say({ name, text: "Tủ quần áo gọn gàng... À, đây cũng là chỗ cất điện thoại 'xa tầm tay' tốt nếu cần!", choices: [{ label: "Ừ, để mai cất", act: "none" }] });
+        if (g.phase === 0 && g.phoneCarried) {
+          say({ name, text: "Đặt điện thoại vào tủ quần áo cho xa tầm tay nhé?", choices: [
+            { label: "📱 Đặt vào đây", act: "storePhone" },
+            { label: "Để trong tay đã", act: "none" },
+          ]});
+        } else {
+          say({ name, text: "Tủ quần áo gọn gàng... À, đây cũng là chỗ cất điện thoại 'xa tầm tay' tốt nếu cần!", choices: [{ label: "Ừ, để mai cất", act: "none" }] });
+        }
         break;
       }
     }
@@ -304,16 +342,37 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
       case "peek1": g.flags.peeked1 = true; g.energy = Math.max(10, g.energy - 8); g.mood = Math.max(10, g.mood - 4); openPhone("chat"); closeDlg(); break;
       case "feed": closeDlg(); openPhone("feed"); break;
       case "feedMore": g.mood = Math.max(10, g.mood - 8); g.energy = Math.max(10, g.energy - 5); g.feedIdx = Math.min(FEED_POSTS.length - 1, g.feedIdx + 1); closeDlg(); openPhone("feed"); break;
-      case "phoneDown": g.flags.phoneDown = true; closeDlg(); closePhone(); say({ name, text: "Mình đặt điện thoại lên bàn học, cách giường thật xa. Giờ chỉ còn tắt đèn rồi ngủ thôi!", choices: [{ label: "Đi tắt đèn 💡", act: "none" }] }); break;
-      case "videoMore": g.energy = Math.max(10, g.energy - 6); g.mood = Math.max(10, g.mood - 5); closeDlg(); openPhone("video"); break;
+      case "phoneDown": g.holdingPhone = true; g.flags.phoneDown = false; closeDlg(); closePhone(); say({ name, text: "Mình đặt điện thoại xuống, cầm theo đi đặt lên bàn học xa giường!", choices: [{ label: "Đi ngay", act: "none" }] }); break;
+      case "placePhone": g.flags.phoneDown = true; g.holdingPhone = false; closeDlg(); say({ name, text: "Đặt điện thoại lên bàn học rồi! Giờ chỉ còn tắt đèn rồi ngủ thôi.", choices: [{ label: "Đi tắt đèn 💡", act: "none" }] }); break;
+      case "carryPhone": g.dnd = true; setDndUI(true); g.phoneCarried = true; g.phoneMode = "none"; setPhoneOpen(false); closeDlg(); say({ name, text: "Mình bật 'Chế độ Im lặng' rồi cầm điện thoại đi cất xa tầm tay!", choices: [{ label: "Đi cất ngay 📱", act: "none" }] }); break;
+      case "doorMom": g.mood = Math.min(100, g.mood + 20); g.thoughts = 0; g.flags.door = true; closeDlg(); checkCh2Done(); say({ name, text: "Bố mẹ lắng nghe mình kể chuyện nhóm bạn... được nói ra rồi thấy nhẹ nhõm hẳn. Người thân luôn ở đây vì mình mà! 💚", choices: [{ label: "Cảm ơn bố mẹ", act: "none" }] }); break;
+      case "doorFriend": g.mood = Math.min(100, g.mood + 20); g.thoughts = 0; g.flags.door = true; closeDlg(); checkCh2Done(); say({ name, text: "Mình nhắn bạn thân: 'Mai đi học sớm ăn sáng trực tiếp nhé!' Bạn ấy rep ngay: 'Okê! 6h30 gặp nhau!' — kết nối thật ấm áp hơn lướt story nhiều 🌱", choices: [{ label: "Hẹn được rồi!", act: "none" }] }); break;
+      case "videoMore": { const g2 = G.current; g2.videoCount++; g2.energy = Math.max(10, g2.energy - 6); g2.mood = Math.max(10, g2.mood - 5); const clocks = ["23:50", "00:35", "01:20", "01:45"]; g2.clockOverride = clocks[Math.min(Math.max(g2.videoCount - 1, 0), 3)]; closeDlg(); openPhone("video"); break; }
       case "standUp": closeDlg(); break;
       case "toBed": closeDlg(); break;
       case "video1": g.flags.videoPeek = true; g.energy = Math.max(10, g.energy - 6); closeDlg(); openPhone("video"); break;
       case "sticker1": closeDlg(); addSticker("🔕"); setTimeout(() => setPhase(1), 800); break;
-      case "storePhone": g.flags.phoneStored = true; closeDlg(); closePhone(); say({ name, text: "Cất điện thoại lên kệ sách xa tầm tay rồi! Giờ mình quay lại bàn học.", choices: [{ label: "Ok!", act: "none" }] }); break;
+      case "storePhone": g.flags.phoneStored = true; g.phoneCarried = false; closeDlg(); closePhone(); say({ name, text: "Cất điện thoại xa tầm tay rồi! Giờ mình quay lại bàn học.", choices: [{ label: "Ok!", act: "none" }] }); break;
       case "sleep": closeDlg(); g.sleepT = 0.0001; break;
     }
   }, [pname, onNavigate]);
+
+  const GSEQ = [1, 3, 0, 2];
+  const tryNote = useCallback((i: number) => {
+    const g = G.current;
+    if (!guitarOpen || i !== GSEQ[guitarStep]) { sfx.click(); return; }
+    const step = guitarStep + 1;
+    setGuitarStep(step);
+    g.mood = Math.min(100, g.mood + 8);
+    g.thoughts = Math.max(0, g.thoughts - 1);
+    sfx.guitar();
+    if (step >= 4) {
+      g.flags.guitarDone = true;
+      setGuitarOpen(false);
+      checkCh2Done();
+      say({ name: pname || "Mình", text: "Hoà âm guitar vang lên ấm áp... những suy nghĩ tiêu cực cứ thế tan biến! 🎵🌱", choices: [{ label: "Tuyệt vời!", act: "none" }] });
+    }
+  }, [guitarOpen, guitarStep, pname, checkCh2Done]);
 
   /* ---------- game loop ---------- */
   useEffect(() => {
@@ -344,8 +403,11 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
       let vx = 0, vy = 0;
       if (keys.current["w"] || keys.current["arrowup"]) vy -= 1;
       if (keys.current["s"] || keys.current["arrowdown"]) vy += 1;
-      if (keys.current["a"] || keys.current["arrowleft"]) { vx -= 1; g.faceLeft = true; }
-      if (keys.current["d"] || keys.current["arrowright"]) { vx += 1; g.faceLeft = false; }
+      if (keys.current["a"] || keys.current["arrowleft"]) vx -= 1;
+      if (keys.current["d"] || keys.current["arrowright"]) vx += 1;
+      if (vx || vy) {
+        g.face = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? "left" : "right") : (vy < 0 ? "up" : "down");
+      }
 
       const move = (nx: number, ny: number) => {
         nx = clampFeet(nx, MIN_X, MAX_X);
@@ -359,7 +421,7 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
         g.target = null;
         const len = Math.hypot(vx, vy);
         move(g.x + (vx / len) * spdX, g.y + (vy / len) * spdY);
-        g.moving = true; g.walkPhase += dt * 11;
+        g.moving = true; g.walkPhase += dt * 11; g.animT += dt;
         if (Math.random() < dt * 8) {
           g.particles.push({ x: g.x + (Math.random() - 0.5) * 4, y: g.y + 1, vx: (Math.random() - 0.5) * 6, vy: -8 - Math.random() * 6, life: 1 });
         }
@@ -374,8 +436,8 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
           const nx = g.x + (dx / dist) * (stepPx / g.scaleX);
           const ny = g.y + (dy / dist) * (stepPx / g.scaleY);
           move(nx, ny);
-          g.faceLeft = dx < 0;
-          g.moving = true; g.walkPhase += dt * 11;
+          g.face = Math.abs(dx * g.scaleX) > Math.abs(dy * g.scaleY) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+          g.moving = true; g.walkPhase += dt * 11; g.animT += dt;
         }
       } else {
         g.moving = false;
@@ -385,9 +447,22 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
 
       // study fill near desk stand point
       const nearDesk = distTo(54, 57) < 90;
-      g.studying = g.studying && nearDesk && g.phase === 0 && !g.flags.phoneStored;
+      g.studying = g.studying && nearDesk && g.phase === 0;
+      // ch1 chat bubbles while phone still on desk
+      if (g.studying && !g.flags.phoneStored && !g.phoneCarried && !g.dnd) {
+        g.bubbleT = (g.bubbleT ?? 0) + dt;
+        if (g.bubbleT > 1.8) {
+          g.bubbleT = 0;
+          const msgs = ["Vào làm ván game thiếu 1 slot!", "Lớp A đang trà sữa kìa 🧋", "Đứa nào có đề cương chưa?", "Cả nhóm đang onl, thiếu mỗi cậu!"];
+          g.bubbles.push({ x: 50 + Math.random() * 8, y: 50 + Math.random() * 4, t: 0, txt: msgs[Math.floor(Math.random() * msgs.length)] });
+          sfx.buzz();
+        }
+      }
+      g.bubbles = g.bubbles.filter((b) => (b.t += dt) < 2.6);
+      const bubbleSlow = g.bubbles.length > 0 ? 0.45 : 1;
+      const studyRate = (g.flags.phoneStored || g.phoneCarried ? 8 : 4) * bubbleSlow;
       if (g.studying) {
-        g.focus = Math.min(100, g.focus + dt * 4);
+        g.focus = Math.min(100, g.focus + dt * studyRate);
         if (!g.dnd && Math.random() < dt * 0.7) { g.energy = Math.max(10, g.energy - 0.5); sfx.buzz(); }
         if (g.focus >= 100 && !g.flags.phoneStored && !g.stickers.includes("🔕")) {
           say({ name: pname || "Mình", text: "Bài tập xong 100%! Nhưng điện thoại vẫn trên bàn... Mình nên cất nó lên kệ sách xa tầm tay!", choices: [{ label: "Đi cất điện thoại", act: "none" }] });
@@ -403,6 +478,12 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
       if (g.sleepT > 0) {
         g.sleepT += dt;
         if (g.sleepT > 2.2) { g.sleepT = 0; addSticker("🌙"); setPhase(3); setShowSummary(true); sfx.levelUp(); }
+      }
+
+      // init ch2 thought bubbles once when arriving at phase 1 feeling low
+      if (g.phase === 1 && !g.flags.thoughtsInit) {
+        g.flags.thoughtsInit = true;
+        if (g.mood < 65) g.thoughts = 3;
       }
 
       // proximity -> near object
@@ -461,35 +542,76 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
         }
       }
 
-      /* character: feet-anchored, height = 22% of room height */
+      /* character: 4x4 sprite sheet, feet-anchored, ~21% room height */
       const feetX = X(g.x), feetY = Y(g.y);
-      const charH = LH * 0.22;
-      const img = gender === "girl" ? im.girl : im.boy;
-      const natW = img.naturalWidth || 236, natH = img.naturalHeight || 684;
-      const charW = charH * (natW / natH);
+      const sheet = gender === "girl" ? im.girlSheet : im.boySheet;
+      const CELL = 256;
+      const cellH = LH * 0.30;           // full cell height; character fills ~70% -> ~21%
+      const cellW = cellH;
+      const row = FACE_ROW[g.face];
+      const col = g.moving ? Math.floor(g.animT * 8) % 4 : 0;
       // shadow
       ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath(); ctx.ellipse(feetX, feetY + 0.9, charW * 0.32, 0.9, 0, 0, Math.PI * 2); ctx.fill();
-      // walk anim: bob + tilt + squash
-      const bobPx = g.moving ? Math.abs(Math.sin(g.walkPhase)) * 1.1 : Math.sin(now / 600) * 0.25;
-      const tilt = g.moving ? Math.sin(g.walkPhase) * 0.07 : 0;
-      const squash = g.moving ? 1 + Math.sin(g.walkPhase * 2) * 0.03 : 1;
-      ctx.save();
-      ctx.translate(feetX, feetY - bobPx);
-      ctx.rotate(tilt);
-      ctx.scale(g.faceLeft ? -1 : 1, squash);
-      ctx.drawImage(img, -charW / 2, -charH, charW, charH);
-      ctx.restore();
+      ctx.beginPath(); ctx.ellipse(feetX, feetY + 0.9, cellW * 0.22, 0.9, 0, 0, Math.PI * 2); ctx.fill();
+      if (sheet.complete && sheet.naturalWidth) {
+        ctx.drawImage(sheet, col * CELL, row * CELL, CELL, CELL, feetX - cellW / 2, feetY + 1.5 - cellH, cellW, cellH);
+      }
+      // carried phone icon above head
+      if (g.phoneCarried || g.holdingPhone) {
+        ctx.font = "5px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("📱", feetX + cellW * 0.32, feetY - cellH * 0.72);
+      }
 
       // emotion bubble
       const emo = g.mood < 35 ? "😰" : g.phase === 2 ? "😴" : g.mood > 75 ? "✨" : g.phase === 0 ? "📚" : "🌿";
       ctx.font = "4.5px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(emo, feetX + charW * 0.4, feetY - charH - 1.5 + Math.sin(now / 400));
+      ctx.fillText(emo, feetX + cellW * 0.4, feetY - cellH * 0.78 + Math.sin(now / 400));
+
+      // ch1 chat bubbles rising over the desk
+      for (const b of g.bubbles) {
+        const a = Math.min(1, (2.6 - b.t) / 0.6);
+        const bx = X(b.x), by = Y(b.y) - b.t * 6;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 0.3;
+        const tw = Math.min(30, b.txt.length * 1.15);
+        ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 3, tw, 5, 1.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#0c4a6e"; ctx.font = "2.6px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(b.txt, bx, by - 0.2, tw - 1.5);
+        ctx.globalAlpha = 1;
+      }
+
+      // ch2 self-doubt thought bubbles orbiting head
+      if (g.phase === 1 && g.thoughts > 0) {
+        const THOUGHTS = ["Mình kém quá 😔", "Sao tụi nó không rủ mình?", "Ai cũng giỏi hơn mình 🥺"];
+        ctx.font = "3.4px sans-serif"; ctx.textAlign = "center";
+        for (let i = 0; i < g.thoughts; i++) {
+          const ang = now / 900 + (i * Math.PI * 2) / 3;
+          const tx = feetX + Math.cos(ang) * 14, ty = feetY - cellH * 0.8 + Math.sin(ang) * 5;
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.beginPath(); ctx.roundRect(tx - 9, ty - 3, 18, 5.5, 2); ctx.fill();
+          ctx.fillStyle = "#7c3aed";
+          ctx.fillText(THOUGHTS[i], tx, ty - 0.2, 17);
+        }
+      }
+
+      // phone icon: on desk (ch1-2) or on shelf (stored)
+      ctx.font = "5px sans-serif"; ctx.textAlign = "center";
+      if (g.flags.phoneStored && g.phase < 3) ctx.fillText("📱", X(16), Y(41));
+      else if (!g.phoneCarried && !g.holdingPhone && g.phase < 2) ctx.fillText("📱", X(53), Y(49));
+
+      // desk study progress bar
+      if (g.studying && g.phase === 0) {
+        const bx = X(46), by = Y(21), bw = X(64) - bx, bh = 1.6;
+        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 0.8); ctx.fill();
+        ctx.fillStyle = "#2dd4bf"; ctx.beginPath(); ctx.roundRect(bx, by, bw * (g.focus / 100), bh, 0.8); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "2.4px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`Ôn bài ${Math.round(g.focus)}%`, bx + bw / 2, by - 0.8);
+      }
 
       hudT.current += dt;
       if (hudT.current > 0.2) {
         hudT.current = 0;
-        setHud({ t: PHASES[g.phase].t, focus: Math.round(g.focus), mood: Math.round(g.mood), energy: Math.round(g.energy), stickers: g.stickers.length, phase: g.phase });
+        setHud({ t: g.clockOverride || PHASES[g.phase].t, focus: Math.round(g.focus), mood: Math.round(g.mood), energy: Math.round(g.energy), stickers: g.stickers.length, phase: g.phase });
         setTip(objectiveTip(g));
       }
       raf.current = requestAnimationFrame(loop);
@@ -505,12 +627,16 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
       keys.current[k] = true;
       if ((k === "e" || k === " ") && started && G.current.near) doInteract(G.current.near.id);
+      if (guitarOpen) {
+        const gi = { a: 0, s: 1, d: 2, f: 3 }[k];
+        if (gi !== undefined) tryNote(gi);
+      }
     };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-  }, [started, doInteract]);
+  }, [started, doInteract, guitarOpen, tryNote]);
 
   const canvasClick = (e: React.MouseEvent) => {
     if (!started) return;
@@ -600,6 +726,14 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
                   >
                     {dndUI ? "Đang im lặng 🔕" : "Bật Chế độ Im lặng"}
                   </button>
+                  {!G.current.phoneCarried && (
+                    <button
+                      onClick={() => act("carryPhone")}
+                      className="w-full rounded-lg py-1.5 text-[11px] font-bold bg-amber-500 text-amber-950 hover:bg-amber-400"
+                    >
+                      📵 Bật Im lặng & Cầm đi cất
+                    </button>
+                  )}
                 </>
               )}
               {G.current.phoneMode === "feed" && (
@@ -612,13 +746,29 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
                 ))
               )}
               {G.current.phoneMode === "video" && (
-                <div className="rounded-lg bg-gradient-to-br from-fuchsia-900 to-indigo-900 p-3 text-center">
+                <div className="rounded-lg bg-gradient-to-br from-fuchsia-900 to-indigo-900 p-3 text-center relative">
                   <p className="text-3xl">{["🐱", "🍜", "⚽", "🎮"][G.current.videoCount % 4]}</p>
                   <p className="text-[10px] text-slate-300 mt-1">Video tiếp theo sau {3 - (G.current.videoCount % 3) || 3}... 🔁</p>
                   <button
-                    onClick={() => { const g = G.current; g.videoCount++; g.energy = Math.max(10, g.energy - 6); g.mood = Math.max(10, g.mood - 5); sfx.pop(); }}
-                    className="mt-2 w-full rounded-lg bg-fuchsia-600 py-1.5 text-[11px] font-bold text-white animate-pulse"
-                  >Xem nốt 1 clip nữa!</button>
+                    onClick={() => act("videoMore")}
+                    className="mt-2 w-full rounded-lg bg-fuchsia-600 py-2 text-[12px] font-extrabold text-white animate-pulse shadow-lg"
+                  >▶ Xem nốt 1 clip nữa!</button>
+                  <button
+                    onClick={() => {
+                      if (dodge.count < 2) {
+                        setDodge({ count: dodge.count + 1, x: dodge.count === 0 ? 70 : 25, y: dodge.count === 0 ? 60 : 35 });
+                        sfx.buzz();
+                      } else act("phoneDown");
+                    }}
+                    className="absolute text-[10px] font-bold rounded-lg px-2 py-1 border transition-all duration-300"
+                    style={{
+                      left: `${dodge.x}%`, top: `${dodge.y}%`,
+                      background: dodge.count >= 2 ? "#065f46" : "#334155",
+                      color: "#fff", borderColor: "#64748b",
+                    }}
+                  >
+                    {dodge.count >= 2 ? "📵 Đặt điện thoại xuống" : "Đặt điện thoại xuống"}
+                  </button>
                 </div>
               )}
             </div>
@@ -655,6 +805,33 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
           >
             {G.current.near.icon} {G.current.near.label}
           </button>
+        )}
+
+        {/* guitar 4-note mini-game bar */}
+        {guitarOpen && (
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-2 w-[92%] max-w-md rounded-xl bg-gradient-to-r from-amber-900/90 to-amber-800/90 border-2 border-amber-500/60 px-3 py-2.5 shadow-2xl">
+            <p className="text-[10px] font-bold text-amber-200 text-center mb-1.5">🎸 Gảy đúng 4 nốt theo thứ tự sáng — phím A S D F hoặc chạm!</p>
+            <div className="flex justify-center gap-2">
+              {(["A", "S", "D", "F"] as const).map((k, i) => {
+                const seq = [1, 3, 0, 2];
+                const isNext = seq[guitarStep] === i;
+                return (
+                  <button
+                    key={k}
+                    onClick={() => tryNote(i)}
+                    className={`w-12 h-12 rounded-xl font-extrabold text-lg border-2 transition-all ${
+                      isNext ? "bg-amber-300 text-amber-900 border-amber-100 scale-110 shadow-lg" : "bg-slate-800/80 text-slate-300 border-slate-600"
+                    }`}
+                  >{k}</button>
+                );
+              })}
+            </div>
+            <div className="flex justify-center gap-1 mt-1.5">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className={`w-2 h-2 rounded-full ${i < guitarStep ? "bg-emerald-400" : "bg-slate-600"}`} />
+              ))}
+            </div>
+          </div>
         )}
       </div>
 
