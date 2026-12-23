@@ -1,16 +1,16 @@
 import { useState } from "react";
 import {
-  Gamepad2, BookOpen, ClipboardCheck, Filter, Mail, CalendarCheck, RotateCcw, Sparkles,
+  Home, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, RotateCcw, Sparkles,
 } from "lucide-react";
 import type { TabId } from "../types";
 
-export const TABS: { id: TabId; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "game", label: "Trò chơi tình huống", shortLabel: "Trò chơi", icon: Gamepad2 },
-  { id: "encyclopedia", label: "Bách khoa FOMO", shortLabel: "Bách khoa", icon: BookOpen },
-  { id: "assessment", label: "Tự đánh giá FOMO", shortLabel: "Đánh giá", icon: ClipboardCheck },
-  { id: "filter", label: "Bộ lọc thông minh", shortLabel: "Bộ lọc", icon: Filter },
-  { id: "journal", label: "Nhật ký & Hộp thư", shortLabel: "Nhật ký", icon: Mail },
-  { id: "jomo", label: "21 ngày JOMO", shortLabel: "21 ngày", icon: CalendarCheck },
+export const TABS: { id: TabId; label: string; shortLabel: string; step?: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "home", label: "Trang chủ", shortLabel: "Trang chủ", icon: Home },
+  { id: "fomo", label: "Bách khoa FOMO & JOMO", shortLabel: "Bách khoa", step: "01", icon: BookOpen },
+  { id: "jomo", label: "Trải nghiệm 21 ngày JOMO", shortLabel: "21 ngày", step: "02", icon: CalendarCheck },
+  { id: "media", label: "Podcast & Video", shortLabel: "Podcast", step: "03", icon: Podcast },
+  { id: "guide", label: "Cẩm nang tổng kết", shortLabel: "Cẩm nang", step: "04", icon: LibraryBig },
+  { id: "evaluate", label: "Đánh giá sau trải nghiệm", shortLabel: "Đánh giá", step: "05", icon: ClipboardCheck },
 ];
 
 export default function Header({
@@ -33,22 +33,21 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-teal-100">
+    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-3">
-          <button onClick={() => go("game")} className="flex items-center gap-2.5 shrink-0">
+          <button onClick={() => go("home")} className="flex items-center gap-2.5 shrink-0">
             <img
               src="/logo.png"
-              alt="Logo rùa FOMO CHECK"
-              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-contain bg-white border border-teal-100 shadow-sm"
+              alt="Logo rùa JOMO"
+              className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-contain bg-white border border-slate-200 shadow-sm"
             />
             <div className="text-left leading-tight">
-              <p className="font-extrabold text-teal-900 text-sm sm:text-base">FOMO CHECK</p>
-              <p className="text-[10px] sm:text-xs text-amber-600 font-semibold tracking-wide">JOMO JOURNEY</p>
+              <p className="font-extrabold text-slate-800 text-sm sm:text-base">Vượt bẫy FOMO</p>
+              <p className="text-[10px] sm:text-xs text-teal-700 font-semibold tracking-wide">JOMO JOURNEY</p>
             </div>
           </button>
 
-          {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-1">
             {TABS.map((t) => (
               <button
@@ -56,10 +55,11 @@ export default function Header({
                 onClick={() => go(t.id)}
                 className={`px-3 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap ${
                   active === t.id
-                    ? "bg-teal-600 text-white shadow-soft"
-                    : "text-teal-800 hover:bg-teal-100"
+                    ? "bg-teal-700 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-teal-50"
                 }`}
               >
+                {t.step && <span className="mr-1 text-[10px] opacity-70">{t.step}</span>}
                 {t.shortLabel}
               </button>
             ))}
@@ -69,7 +69,7 @@ export default function Header({
             <button
               onClick={onToggleDemo}
               title={demoMode ? "Tắt dữ liệu mẫu" : "Bật dữ liệu mẫu"}
-              className={`chip ${demoMode ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-white border-teal-200 text-teal-700 hover:border-amber-400"}`}
+              className={`chip ${demoMode ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-white border-slate-300 text-slate-600 hover:border-amber-400"}`}
             >
               {demoMode ? <Sparkles className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
               {demoMode ? "Đang xem dữ liệu mẫu" : "Chế độ dữ liệu mẫu"}
@@ -90,7 +90,6 @@ export default function Header({
           </div>
         </div>
 
-        {/* Mobile nav */}
         {mobileOpen && (
           <nav className="lg:hidden pb-3 grid grid-cols-2 gap-1.5">
             {TABS.map((t) => {
@@ -100,10 +99,11 @@ export default function Header({
                   key={t.id}
                   onClick={() => go(t.id)}
                   className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
-                    active === t.id ? "bg-teal-600 text-white" : "bg-white text-teal-800 border border-teal-100"
+                    active === t.id ? "bg-teal-700 text-white" : "bg-white text-slate-700 border border-slate-200"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
+                  {t.step && <span className="text-[10px] opacity-70">{t.step}</span>}
                   {t.shortLabel}
                 </button>
               );

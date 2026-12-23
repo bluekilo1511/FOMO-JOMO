@@ -1,227 +1,194 @@
 import { useMemo, useState } from "react";
 import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
-  BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
+  BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell,
 } from "recharts";
-import { ClipboardCheck, History, Play, RotateCcw, Sparkles } from "lucide-react";
-import { askJomoCoach } from "./JomoCoach";
-import { ASSESSMENT_DIMENSIONS, SCALE_LABELS, SUGGESTIONS } from "../data/assessment";
+import { ClipboardCheck, History, Play, RotateCcw, Sparkles, Send } from "lucide-react";
+import { ASSESSMENT_DIMENSIONS, SCALE_LABELS, RESULT_LEVELS } from "../data/assessment";
 import type { AssessmentRecord } from "../types";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { DataIcon, SectionTitle, DisclaimerBanner } from "./ui";
+import { askJomoCoach } from "./JomoCoach";
 
-const ALL_QUESTIONS = ASSESSMENT_DIMENSIONS.flatMap((d) => d.questions);
+const ALL_QUESTIONS = ASSESSMENT_DIMENSIONS.flatMap((d, di) =>
+  d.questions.map((q) => ({ dim: di, q }))
+);
 
 export default function Assessment() {
-  const [step, setStep] = useState(0); // 0..12 questions, 13 = intro? use -1 intro
-  const [phase, setPhase] = useState<"intro" | "quiz" | "result">("intro");
-  const [answers, setAnswers] = useState<number[]>(Array(ALL_QUESTIONS.length).fill(0));
+  const [step, setStep] = useState(-1); // -1 intro, 0..19 questions, 20 result
+  const [answers, setAnswers] = useState<number[]>([]);
   const [records, setRecords] = useLocalStorage<AssessmentRecord[]>("fomo_assessments", []);
-
-  const currentQ = step < ALL_QUESTIONS.length ? ALL_QUESTIONS[step] : null;
-  // find which dimension current question belongs to
-  const currentDim = useMemo(() => {
-    let idx = 0;
-    for (const d of ASSESSMENT_DIMENSIONS) {
-      for (const _q of d.questions) {
-        if (idx === step) return d;
-        idx++;
-      }
-    }
-    return null;
-  }, [step]);
+  const [feedback, setFeedback] = useLocalStorage<string>("fomo_eval_feedback", "");
+  const [feedbackDraft, setFeedbackDraft] = useState("");
 
   const dimScores = useMemo(() => {
-    let offset = 0;
-    return ASSESSMENT_DIMENSIONS.map((d) => {
-      const avg =
-        d.questions.reduce((sum, _, i) => sum + answers[offset + i], 0) /
-        d.questions.length;
-      offset += d.questions.length;
-      return { ...d, score: Math.round((avg / 5) * 100), raw: avg };
+    return ASSESSMENT_DIMENSIONS.map((d, di) => {
+      const qs = answers.slice(di * 5, di * 5 + 5);
+      const avg = qs.length === 5 ? qs.reduce((a, b) => a + b, 0) / 5 : 0;
+      return { ...d, score: Math.round((avg / 5) * 100) };
     });
   }, [answers]);
 
-  const radarData = dimScores.map((d) => ({ dim: d.label, score: d.score }));
+  const total = answers.reduce((a, b) => a + b, 0); // 20-100
+  const level = RESULT_LEVELS.find((l) => total >= l.min && total <= l.max) ?? RESULT_LEVELS[0];
 
-  const sortedDims = useMemo(() => [...dimScores].sort((a, b) => b.score - a.score), [dimScores]);
-  const topDims = sortedDims.slice(0, 2).filter((d) => d.score >= 40);
-  const suggestions = useMemo(() => {
-    const ids = new Set(topDims.map((d) => d.id));
-    return SUGGESTIONS.filter((s) => s.keywords.some((k) => ids.has(k))).slice(0, 4);
-  }, [topDims]);
+  const finish = (finalAnswers: number[]) => {
+    setRecords((prev) => [
+      { id: Date.now().toString(), date: Date.now(), scores: finalAnswers },
+      ...prev,
+    ]);
+    setStep(20);
+  };
 
-  const answer = (v: number) => {
-    const next = [...answers];
-    next[step] = v;
+  const pick = (v: number) => {
+    const next = [...answers, v];
     setAnswers(next);
-    if (step < ALL_QUESTIONS.length - 1) setStep(step + 1);
-    else {
-      const record: AssessmentRecord = {
-        id: Date.now().toString(),
-        date: Date.now(),
-        scores: next,
-      };
-      setRecords((prev) => [...prev, record]);
-      setPhase("result");
-    }
+    if (next.length === 20) finish(next);
+    else setStep(next.length);
   };
 
-  const reset = () => {
-    setAnswers(Array(ALL_QUESTIONS.length).fill(0));
-    setStep(0);
-    setPhase("intro");
-  };
+  const reset = () => { setAnswers([]); setStep(-1); };
 
-  const progress = phase === "quiz" ? Math.round(((step + 1) / ALL_QUESTIONS.length) * 100) : 0;
+  const radarData = dimScores.map((d) => ({ dim: d.shortLabel, score: d.score }));
+  const barData = dimScores.map((d) => ({ name: d.shortLabel, value: d.score, fill: d.color }));
+  const current = step >= 0 && step < 20 ? ALL_QUESTIONS[step] : null;
 
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Tự đánh giá FOMO"
-        subtitle="12 câu hỏi ngắn về thói quen sử dụng mạng xã hội. Không có đáp án đúng — chỉ có sự tự nhận thức của em."
+        title="Đánh giá Thực hành JOMO & Năng lực Hành vi số"
+        subtitle="(Sau trải nghiệm dự án) — 20 câu hỏi chính thức từ Phụ lục 3. Thang điểm 1–5, hoàn toàn tự nguyện và bảo mật trên máy của em."
         icon={<ClipboardCheck className="w-5 h-5" />}
       />
-      <DisclaimerBanner />
+      <DisclaimerBanner compact />
 
-      {phase === "intro" && (
-        <div className="card max-w-2xl mx-auto p-8 text-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-teal-100 flex items-center justify-center mx-auto">
-            <ClipboardCheck className="w-8 h-8 text-teal-700" />
+      {step === -1 && (
+        <div className="card max-w-2xl mx-auto p-6 sm:p-8 text-center space-y-4">
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Bộ câu hỏi gồm <strong>20 câu</strong> chia 4 nhóm năng lực: Nhận thức & Thái độ ngắt kết nối (A),
+            Tự kiểm soát & Quản lý thời gian số (B), Trải nghiệm cuộc sống thực tế (C), và Năng lực Hành vi số & An toàn tâm lý (D).
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            {ASSESSMENT_DIMENSIONS.map((d) => (
+              <div key={d.id} className="rounded-xl border p-3" style={{ borderColor: d.color + "55", background: d.color + "0d" }}>
+                <p className="font-bold" style={{ color: d.color }}>{d.shortLabel}</p>
+                <p className="text-slate-500 mt-0.5">{d.questions.length} câu</p>
+              </div>
+            ))}
           </div>
-          <h3 className="text-xl font-extrabold text-teal-900">Sẵn sàng tự đánh giá chưa?</h3>
-          <ul className="text-left text-sm text-teal-800 space-y-2 max-w-md mx-auto">
-            <li>• 12 câu hỏi chia thành 4 nhóm cảm xúc & hành vi</li>
-            <li>• Chọn mức độ từ 1 (Không bao giờ) đến 5 (Rất thường xuyên)</li>
-            <li>• Mất khoảng 3–4 phút, không cần đăng nhập</li>
-            <li>• Kết quả chỉ lưu trên thiết bị của em</li>
-          </ul>
-          <button onClick={() => { setPhase("quiz"); setStep(0); }} className="btn-primary mt-2">
+          <button onClick={() => setStep(0)} className="btn-primary">
             <Play className="w-4 h-4" /> Bắt đầu đánh giá
           </button>
+          {records.length > 0 && (
+            <p className="text-xs text-slate-400">Em đã làm bài này {records.length} lần trước đó.</p>
+          )}
         </div>
       )}
 
-      {phase === "quiz" && currentQ && currentDim && (
-        <div className="card max-w-2xl mx-auto p-6 sm:p-8 space-y-6">
-          <div>
-            <div className="flex justify-between text-xs font-semibold text-teal-600 mb-2">
-              <span>Câu {step + 1}/{ALL_QUESTIONS.length}</span>
-              <span>{currentDim.label}</span>
-            </div>
-            <div className="h-2 bg-teal-100 rounded-full overflow-hidden">
-              <div className="h-full bg-teal-500 transition-all" style={{ width: `${progress}%` }} />
+      {current && (
+        <div className="card max-w-2xl mx-auto p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wide" style={{ color: ASSESSMENT_DIMENSIONS[current.dim].color }}>
+              Câu {step + 1}/20 — {ASSESSMENT_DIMENSIONS[current.dim].shortLabel}
+            </span>
+            <div className="w-32 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-full bg-teal-600 rounded-full transition-all" style={{ width: `${((step + 1) / 20) * 100}%` }} />
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: currentDim.color }}>
-              <DataIcon name={currentDim.icon} className="w-5 h-5" />
-            </div>
-            <p className="text-base sm:text-lg font-semibold text-teal-900 leading-snug">{currentQ}</p>
-          </div>
+          <h3 className="text-lg font-bold text-slate-800 leading-relaxed">{current.q}</h3>
           <div className="space-y-2">
-            {SCALE_LABELS.map((label, i) => {
-              const v = i + 1;
-              const selected = answers[step] === v;
-              return (
-                <button
-                  key={v}
-                  onClick={() => answer(v)}
-                  className={`w-full flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition ${
-                    selected
-                      ? "border-teal-500 bg-teal-50"
-                      : "border-teal-100 bg-white hover:border-teal-300"
-                  }`}
-                >
-                  <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
-                    selected ? "bg-teal-600 text-white" : "bg-teal-100 text-teal-700"
-                  }`}>
-                    {v}
-                  </span>
-                  <span className="text-sm font-medium text-teal-900">{label}</span>
-                </button>
-              );
-            })}
+            {SCALE_LABELS.map((label, i) => (
+              <button
+                key={i}
+                onClick={() => pick(i + 1)}
+                className="w-full text-left rounded-xl border-2 border-slate-100 bg-white px-4 py-3 text-sm font-medium text-slate-700 hover:border-teal-400 hover:bg-teal-50/50 transition"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                  {label}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {phase === "result" && (
+      {step === 20 && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Radar chart */}
             <div className="card p-6">
-              <h3 className="font-bold text-teal-900 mb-4">Biểu đồ 4 nhóm biểu hiện</h3>
-              <div className="h-72">
+              <h3 className="font-bold text-slate-800 mb-1">Tổng điểm của em</h3>
+              <p className="text-4xl font-extrabold tabular-nums" style={{ color: level.color }}>{total}<span className="text-base text-slate-400 font-semibold">/100</span></p>
+              <div className="h-72 mt-4">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={radarData} outerRadius="75%">
-                    <PolarGrid stroke="#B3E5D5" />
-                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#146552", fontWeight: 600 }} />
+                  <RadarChart data={radarData} outerRadius="72%">
+                    <PolarGrid stroke="#d7ddd9" />
+                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#1E293B", fontWeight: 600 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar dataKey="score" stroke="#219B7A" fill="#219B7A" fillOpacity={0.35} strokeWidth={2} />
+                    <Radar dataKey="score" stroke="#2D7A68" fill="#2D7A68" fillOpacity={0.3} strokeWidth={2} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                {dimScores.map((d) => (
-                  <div key={d.id} className="flex items-center gap-2 text-xs">
-                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }} />
-                    <span className="text-teal-800 font-medium truncate">{d.label}</span>
-                    <span className="ml-auto font-bold text-teal-900">{d.score}%</span>
-                  </div>
-                ))}
-              </div>
             </div>
 
-            {/* Interpretation */}
             <div className="card p-6 space-y-4">
-              <h3 className="font-bold text-teal-900">Nhận diện của em</h3>
-              <p className="text-sm text-teal-800 leading-relaxed">
-                Kết quả cho thấy em có một số biểu hiện mà em nên quan tâm điều chỉnh:
-              </p>
-              <div className="space-y-3">
-                {sortedDims.map((d) => (
+              <div className="rounded-2xl border-2 p-5" style={{ borderColor: level.color + "66", background: level.color + "10" }}>
+                <p className="text-xs font-bold uppercase tracking-wide" style={{ color: level.color }}>{level.level}</p>
+                <p className="font-extrabold text-slate-800 text-lg">{level.tag}</p>
+                <p className="text-sm text-slate-600 leading-relaxed mt-2">{level.advice}</p>
+              </div>
+              <div className="space-y-2">
+                {dimScores.map((d) => (
                   <div key={d.id} className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: d.color }}>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: d.color }}>
                       <DataIcon name={d.icon} className="w-4 h-4" />
                     </div>
                     <div className="flex-1">
                       <div className="flex justify-between text-xs font-semibold mb-1">
-                        <span className="text-teal-800">{d.label}</span>
-                        <span className="text-teal-600">{d.score}%</span>
+                        <span className="text-slate-700">{d.shortLabel}</span>
+                        <span className="text-slate-500">{d.score}%</span>
                       </div>
-                      <div className="h-2 bg-teal-100 rounded-full overflow-hidden">
+                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div className="h-full rounded-full" style={{ width: `${d.score}%`, backgroundColor: d.color }} />
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-teal-500 italic">
-                * Điểm số chỉ phản ánh tần suất em tự nhận thấy các biểu hiện — không phải chẩn đoán hay đánh giá y khoa.
-              </p>
+              <div className="h-44">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#eef1ee" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
+                    <YAxis type="category" dataKey="name" width={52} tick={{ fontSize: 11, fill: "#1E293B" }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #d7ddd9", fontSize: 12 }} />
+                    <Bar dataKey="value" radius={[0, 6, 6, 0]}>
+                      {barData.map((b) => <Cell key={b.name} fill={b.fill} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
 
-          {/* Suggestions */}
-          <div className="card p-6">
-            <h3 className="font-bold text-teal-900 mb-1">Gợi ý điều chỉnh hành vi</h3>
-            <p className="text-sm text-teal-600 mb-4">Dựa trên nhóm biểu hiện em chọn nhiều nhất:</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {suggestions.length === 0 ? (
-                <p className="text-sm text-teal-700 col-span-2">Em đang ở trạng thái khá cân bằng! Hãy duy trì các thói quen tốt và khám phá thêm kỹ năng JOMO trong Hành trình 21 ngày.</p>
-              ) : (
-                suggestions.map((s) => (
-                  <div key={s.title} className="rounded-xl border border-teal-100 bg-teal-50/50 p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <DataIcon name={s.icon} className="w-5 h-5 text-teal-600" />
-                      <p className="font-bold text-teal-900 text-sm">{s.title}</p>
-                    </div>
-                    <p className="text-sm text-teal-800 leading-relaxed">{s.description}</p>
-                  </div>
-                ))
-              )}
-            </div>
+          <div className="card p-6 space-y-4">
+            <h3 className="font-bold text-slate-800">Cảm nhận của em sau trải nghiệm</h3>
+            <textarea
+              className="input min-h-[80px] resize-y"
+              placeholder="Em cảm thấy điều gì sau khi hoàn thành 21 ngày JOMO?"
+              value={feedbackDraft}
+              onChange={(e) => setFeedbackDraft(e.target.value)}
+            />
+            <button
+              onClick={() => setFeedback(feedbackDraft.trim())}
+              disabled={!feedbackDraft.trim()}
+              className="btn-secondary !py-2 text-sm"
+            >
+              <Send className="w-4 h-4" /> Lưu cảm nhận
+            </button>
+            {feedback && (
+              <p className="text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 italic">"{feedback}"</p>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2 justify-center">
@@ -229,14 +196,12 @@ export default function Assessment() {
               onClick={() =>
                 askJomoCoach(
                   "assessment_advice",
-                  `Kết quả tự đánh giá FOMO của mình: ${sortedDims
-                    .map((d) => `${d.label}: ${d.score}%`)
-                    .join(", ")}. Hãy gợi ý lộ trình 3 bước điều chỉnh hành vi riêng cho mình.`
+                  `Kết quả đánh giá Phụ lục 3 của mình: tổng ${total}/100 — ${level.level} (${level.tag}). Điểm 4 nhóm: A=${dimScores[0].score}%, B=${dimScores[1].score}%, C=${dimScores[2].score}%, D=${dimScores[3].score}%. Hãy gợi ý lộ trình riêng cho mình.`
                 )
               }
               className="btn-primary"
             >
-              <Sparkles className="w-4 h-4" /> Nhờ Rùa JOMO gợi ý lộ trình riêng cho mình
+              <Sparkles className="w-4 h-4" /> Nhờ Rùa JOMO phân tích & gợi ý riêng
             </button>
             <button onClick={reset} className="btn-secondary">
               <RotateCcw className="w-4 h-4" /> Làm lại
@@ -245,59 +210,25 @@ export default function Assessment() {
         </div>
       )}
 
-      {/* History */}
-      {records.length > 0 && phase !== "quiz" && (
+      {records.length > 0 && step !== 20 && (
         <div className="card p-6">
-          <h3 className="font-bold text-teal-900 flex items-center gap-2 mb-4">
-            <History className="w-5 h-5 text-teal-600" /> Lịch sử tự đánh giá ({records.length})
+          <h3 className="font-bold text-slate-800 flex items-center gap-2 mb-4">
+            <History className="w-5 h-5 text-teal-600" /> Lịch sử đánh giá ({records.length})
           </h3>
-          <div className="h-56">
+          <div className="h-48">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={[...records].reverse().slice(-8).map((r, i) => ({
-                label: `Lần ${i + 1}`,
-                info: dimAvg(r.scores, 0),
-                compare: dimAvg(r.scores, 3),
-                notify: dimAvg(r.scores, 6),
-                focus: dimAvg(r.scores, 9),
-              }))}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#D9F2EA" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#146552" }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#146552" }} />
-                <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #B3E5D5", fontSize: 12 }}
-                  formatter={(v, name) => [`${v ?? 0}%`, String(name)]}
-                  labelFormatter={(l) => `Đánh giá ${l}`}
-                />
-                <Bar dataKey="info" name="Sợ bỏ lỡ thông tin" fill="#6366F1" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="compare" name="So sánh xã hội" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="notify" name="Áp lực phản hồi" fill="#14B8A6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="focus" name="Tập trung & nghỉ ngơi" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
+              <BarChart data={[...records].reverse().slice(0, 10)}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#eef1ee" />
+                <XAxis dataKey="date" tickFormatter={(t) => new Date(t).toLocaleDateString("vi-VN")} tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                <Tooltip labelFormatter={(t) => new Date(t as number).toLocaleDateString("vi-VN")} />
+                <Bar dataKey="scores" name="Tổng" fill="#2D7A68" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-teal-500 mt-2">
-            Biểu đồ so sánh các lần đánh giá — em có thể thấy sự tiến bộ của mình theo thời gian.
-          </p>
-        </div>
-      )}
-
-      {/* Reset data */}
-      {records.length > 0 && (
-        <div className="text-center">
-          <button
-            onClick={() => setRecords([])}
-            className="text-xs text-teal-500 hover:text-rose-500 underline"
-          >
-            Xóa lịch sử đánh giá
-          </button>
+          <p className="text-[11px] text-slate-400 mt-2">* Biểu đồ hiển thị lần đánh giá gần nhất (điểm trung bình các câu trả lời).</p>
         </div>
       )}
     </div>
   );
-}
-
-function dimAvg(scores: number[], offset: number) {
-  const slice = scores.slice(offset, offset + 3);
-  const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
-  return Math.round((avg / 5) * 100);
 }

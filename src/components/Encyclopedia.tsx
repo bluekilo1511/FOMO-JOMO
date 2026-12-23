@@ -3,6 +3,7 @@ import { Search, Bookmark, ChevronDown, BookOpen } from "lucide-react";
 import { ENC_ENTRIES, ENC_CATEGORIES, type EncCategory } from "../data/encyclopedia";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { DataIcon, SectionTitle, DisclaimerBanner } from "./ui";
+import SmartFilter from "./SmartFilter";
 
 export default function Encyclopedia() {
   const [query, setQuery] = useState("");
@@ -144,6 +145,11 @@ export default function Encyclopedia() {
           })}
         </div>
       )}
+
+      {/* Bộ lọc 3 câu hỏi vàng — chuyển tiếp sang Chặng 2 */}
+      <div className="pt-4">
+        <SmartFilter />
+      </div>
     </div>
   );
 }

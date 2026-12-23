@@ -1,10 +1,16 @@
 export type TabId =
+  | "home"
+  | "fomo"
+  | "jomo"
+  | "media"
+  | "guide"
+  | "evaluate"
+  // legacy ids kept for unused game/journal components still in repo
   | "game"
   | "encyclopedia"
   | "assessment"
   | "filter"
-  | "journal"
-  | "jomo";
+  | "journal";
 
 export interface Choice {
   text: string;
@@ -19,7 +25,7 @@ export interface Choice {
 export interface Scenario {
   id: number;
   title: string;
-  icon: string; // lucide icon key
+  icon: string;
   notification: string;
   description: string;
   choices: Choice[];
@@ -45,11 +51,19 @@ export interface MailboxPost {
 export interface AssessmentRecord {
   id: string;
   date: number;
-  scores: number[]; // 12 answers 1-5
+  scores: number[]; // answers 1-5 (20 questions)
 }
 
 export interface JomoDayRecord {
   day: number;
   done: boolean;
-  answers: [string, string, string, string];
+  answers: string[];
+}
+
+export interface JomoProfile {
+  name: string;
+  grade: string;
+  school: string;
+  social: string;
+  goal: string;
 }
