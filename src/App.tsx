@@ -9,6 +9,7 @@ import Guidebook from "./components/Guidebook";
 import Assessment from "./components/Assessment";
 import JomoCoach from "./components/JomoCoach";
 import PartnersHub from "./components/PartnersHub";
+import Game from "./components/Game";
 import { JourneyProvider } from "./context/JourneyContext";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import type { TabId } from "./types";
@@ -85,6 +86,12 @@ export default function App() {
         {tab === "guide" && <Guidebook />}
         {tab === "evaluate" && <Assessment />}
         {tab === "partners" && <PartnersHub />}
+        {tab === "game" && (
+          <Game
+            onNavigate={navigate}
+            onGoJomoDay={(d) => { setJumpDay(d); navigate("jomo"); }}
+          />
+        )}
       </main>
       <Footer demoMode={demoMode} onToggleDemo={toggleDemo} />
       <JomoCoach />

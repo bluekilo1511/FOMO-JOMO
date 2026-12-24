@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  Home, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, RotateCcw, Sparkles, Users, Moon, Sun,
+  Home, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, RotateCcw, Sparkles, Users, Moon, Sun, Gamepad2,
 } from "lucide-react";
 import type { TabId } from "../types";
 
@@ -12,6 +12,7 @@ export const TABS: { id: TabId; label: string; shortLabel: string; step?: string
   { id: "guide", label: "Cẩm nang tổng kết", shortLabel: "Cẩm nang", step: "04", icon: LibraryBig },
   { id: "evaluate", label: "Đánh giá sau trải nghiệm", shortLabel: "Đánh giá", step: "05", icon: ClipboardCheck },
   { id: "partners", label: "Giáo viên & Phụ huynh", shortLabel: "GV & PH", icon: Users },
+  { id: "game", label: "Trò chơi", shortLabel: "Trò chơi", icon: Gamepad2 },
 ];
 
 function NightToggle() {
@@ -77,7 +78,7 @@ export default function Header({
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
-            {TABS.filter((t) => t.id !== "partners").map((t) => (
+            {TABS.filter((t) => t.id !== "partners" && t.id !== "game").map((t) => (
               <button
                 key={t.id}
                 onClick={() => go(t.id)}
@@ -105,14 +106,28 @@ export default function Header({
             >
               <Users className="w-4 h-4" /> GV & PH
             </button>
+            <button
+              onClick={() => go("game")}
+              title="Trò chơi tình huống JOMO"
+              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
+                active === "game"
+                  ? "bg-[#236B5B] text-white border-[#236B5B]"
+                  : "text-slate-600 border-slate-200 hover:border-[#236B5B] bg-white"
+              }`}
+            >
+              <Gamepad2 className="w-4 h-4" /> Trò chơi
+            </button>
             <NightToggle />
             <button
               onClick={onToggleDemo}
-              title={demoMode ? "Tắt dữ liệu mẫu" : "Bật dữ liệu mẫu"}
-              className={`chip ${demoMode ? "bg-amber-100 border-amber-300 text-amber-800" : "bg-white border-slate-300 text-slate-600 hover:border-amber-400"}`}
+              title={demoMode ? "Tắt dữ liệu mẫu" : "Bật chế độ dữ liệu mẫu"}
+              className={`p-2 rounded-full border transition ${
+                demoMode
+                  ? "bg-amber-100 border-amber-300 text-amber-700"
+                  : "bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-400"
+              }`}
             >
-              {demoMode ? <Sparkles className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
-              {demoMode ? "Đang xem dữ liệu mẫu" : "Chế độ dữ liệu mẫu"}
+              {demoMode ? <Sparkles className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
             </button>
             <button
               className="lg:hidden btn-ghost px-3 py-2"

@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, GraduationCap } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarCheck, Podcast, LibraryBig, ClipboardCheck, Gamepad2 } from "lucide-react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { TabId, JomoDayRecord, AssessmentRecord } from "../types";
 
@@ -28,65 +28,47 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
 
   return (
     <div className="space-y-10">
-      {/* Hero: học sinh là trung tâm, thông tin đề tài xếp gọn bên cạnh */}
-      <section className="rounded-3xl border border-slate-200 bg-white overflow-hidden">
-        <div className="grid lg:grid-cols-5">
-          <div className="lg:col-span-3 p-6 sm:p-10 flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-5">
-              <img src="/assets/school-logo.jpg" alt="Logo Trường THCS Chu Văn An – Ea Kar" className="h-12 w-12 rounded-full object-cover border border-slate-200" />
-              <img src="/logo.png" alt="Rùa JOMO" className="h-12 w-12 rounded-full object-contain bg-[#EBF4F1] border border-[#236B5B]/20 p-0.5" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                Dự án KHKT • THCS Chu Văn An – Ea Kar
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-              Vượt bẫy FOMO – JOMO Journey
-            </h1>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              Hiểu cảm xúc của mình trước mạng xã hội, thực hành 21 ngày sống chủ động và tận hưởng cuộc sống thực tế.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                onClick={() => onNavigate("fomo")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#236B5B] px-6 py-3 text-sm font-bold text-white hover:bg-[#256B5C] transition"
-              >
-                Bắt đầu Chặng 01 <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => onNavigate("jomo")}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-[#236B5B] hover:text-[#236B5B] transition"
-              >
-                Tiếp tục Sổ tay {doneDays > 0 ? `(Ngày ${Math.min(doneDays + 1, 21)}/21)` : "(Ngày 1/21)"}
-              </button>
-            </div>
-          </div>
-          <div className="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-slate-200 bg-[#F8F6F1] p-6 sm:p-8 flex flex-col justify-center">
-            <div className="flex items-center gap-2 mb-3">
-              <GraduationCap className="w-4 h-4 text-[#236B5B]" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#236B5B]">Đề tài nghiên cứu KHKT</p>
-            </div>
-            <p className="text-sm sm:text-[15px] font-semibold text-slate-800 leading-snug italic">
-              "Từ FOMO đến JOMO: Đánh giá tác động của 'Hội chứng sợ bị bỏ lỡ' và xây dựng mô hình can thiệp phát triển năng lực hành vi số ở học sinh bậc THCS"
-            </p>
-            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Tác giả</dt>
-                <dd className="text-sm text-slate-700 mt-0.5 leading-snug">Nguyễn Bùi Minh Tuấn<br />Phan Lê Hoàng Bách</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-400">GVHD</dt>
-                <dd className="text-sm text-slate-700 mt-0.5 leading-snug">Võ Thị Kim Anh</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Đơn vị</dt>
-                <dd className="text-sm text-slate-700 mt-0.5 leading-snug">THCS Chu Văn An – Ea Kar</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Lĩnh vực & Đối tượng</dt>
-                <dd className="text-sm text-slate-700 mt-0.5 leading-snug">Xã hội và Hành vi • HS lớp 6–9 • 2025–2026</dd>
-              </div>
-            </dl>
-          </div>
+      {/* Hero gọn — lộ trình 5 chặng hiện ngay không cần cuộn */}
+      <section className="rounded-3xl border border-slate-200 bg-white px-6 sm:px-10 py-7 sm:py-8">
+        <div className="flex items-center gap-3 mb-4">
+          <img src="/assets/school-logo.jpg" alt="Logo Trường THCS Chu Văn An – Ea Kar" className="h-11 w-11 rounded-full object-cover border border-slate-200" />
+          <img src="/logo.png" alt="Rùa JOMO" className="h-11 w-11 rounded-full object-contain bg-[#EBF4F1] border border-[#236B5B]/20 p-0.5" />
+          <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+            Dự án KHKT • THCS Chu Văn An – Ea Kar
+          </span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+          Vượt bẫy FOMO – JOMO Journey
+        </h1>
+        <p className="mt-2.5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+          Hiểu cảm xúc của mình trước mạng xã hội, thực hành 21 ngày sống chủ động và tận hưởng cuộc sống thực tế.
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => onNavigate("fomo")}
+            className="inline-flex items-center gap-2 rounded-full bg-[#236B5B] px-6 py-3 text-sm font-bold text-white hover:bg-[#256B5C] transition"
+          >
+            Bắt đầu Chặng 01 <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => onNavigate("jomo")}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-700 hover:border-[#236B5B] hover:text-[#236B5B] transition"
+          >
+            Tiếp tục Sổ tay {doneDays > 0 ? `(Ngày ${Math.min(doneDays + 1, 21)}/21)` : "(Ngày 1/21)"}
+          </button>
+          <button
+            onClick={() => onNavigate("game")}
+            className="inline-flex items-center gap-2 rounded-full border border-dashed border-slate-300 px-5 py-3 text-sm font-bold text-slate-500 hover:border-[#B84E28] hover:text-[#B84E28] transition"
+          >
+            <Gamepad2 className="w-4 h-4" /> Chơi game tình huống
+          </button>
+          <a
+            href="#ve-de-tai"
+            onClick={(e) => { e.preventDefault(); document.getElementById("ve-de-tai")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="ml-auto text-xs font-semibold text-slate-400 hover:text-[#236B5B] underline underline-offset-4 transition"
+          >
+            Về đề tài
+          </a>
         </div>
       </section>
 
