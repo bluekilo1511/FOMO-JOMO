@@ -4,9 +4,9 @@ import { SectionTitle } from "./ui";
 
 const LESSON_PLAN = [
   { phase: "Khởi động", time: "5 phút", title: "Mình đang kết nối hay đang bị MXH điều khiển?", desc: "Chiếu câu hỏi lên bảng, học sinh giơ tay hoặc viết nhanh cảm nhận 1 câu vào sổ." },
-  { phase: "Trải nghiệm nhận diện", time: "15 phút", title: "Săn dấu hiệu FOMO của chính mình", desc: "Học sinh dùng Bách khoa FOMO (Chặng 01) tick các dấu hiệu mình hay gặp — hệ thống gợi ý ưu tiên ngày thực hành." },
+  { phase: "Trải nghiệm nhận diện", time: "15 phút", title: "Săn dấu hiệu FOMO của chính mình", desc: "Học sinh chơi Game (Bước 01) rồi dùng Bách khoa FOMO (Bước 02) tick các dấu hiệu mình hay gặp — hệ thống gợi ý ưu tiên ngày thực hành." },
   { phase: "Thảo luận Hộp thư FOMO", time: "15 phút", title: "Mở thư ẩn danh, thảo luận chung", desc: "Giáo viên mở chế độ 'Chiếu lớp' để đọc các tình huống ẩn danh, lớp cùng nhận diện cơ chế FOMO và cách ứng phó." },
-  { phase: "Cam kết hành vi", time: "10 phút", title: "Ký cam kết 21 ngày JOMO", desc: "Học sinh bắt đầu Sổ tay 21 ngày (Chặng 02), ghi nhớ Ngày 21 sẽ ký Lời cam kết hành vi số." },
+  { phase: "Cam kết hành vi", time: "10 phút", title: "Ký cam kết 21 ngày JOMO", desc: "Học sinh bắt đầu Sổ tay 21 ngày (Bước 03), ghi nhớ Ngày 21 sẽ ký Lời cam kết hành vi số." },
 ];
 
 const PARENT_PRINCIPLES = [

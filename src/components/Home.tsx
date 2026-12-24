@@ -3,19 +3,21 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { TabId, JomoDayRecord, AssessmentRecord } from "../types";
 
 const STEPS: { id: TabId; num: string; title: string; desc: string }[] = [
-  { id: "fomo", num: "01", title: "Bách khoa", desc: "Nhận diện dấu hiệu và thoát bẫy." },
-  { id: "jomo", num: "02", title: "Sổ tay 21 ngày", desc: "Thực hành 3 tuần kèm nhật ký." },
-  { id: "media", num: "03", title: "Podcast & Video", desc: "Âm thanh và chuyện FOMO → JOMO." },
-  { id: "guide", num: "04", title: "Cẩm nang", desc: "Hai cuốn sách lật trang thật." },
-  { id: "evaluate", num: "05", title: "Đánh giá", desc: "20 câu nhìn lại năng lực số." },
+  { id: "game", num: "01", title: "Trải nghiệm Game", desc: "Nhận diện FOMO qua tình huống thực tế." },
+  { id: "fomo", num: "02", title: "Bách khoa", desc: "FOMO & JOMO + Hộp thư ẩn danh." },
+  { id: "jomo", num: "03", title: "21 ngày", desc: "Sổ tay & nhật ký JOMO mỗi ngày." },
+  { id: "media", num: "04", title: "Podcast", desc: "Bài hát & video ngắn FOMO → JOMO." },
+  { id: "guide", num: "05", title: "Cẩm nang", desc: "Hai sách lật trang 3D." },
+  { id: "evaluate", num: "06", title: "Đánh giá", desc: "20 câu đo năng lực hành vi số." },
 ];
 
 const STEP_COLORS = [
+  { num: "text-[#8B5CF6]", band: "bg-[#F0EBFE] border-[#8B5CF6]/25", arrow: "text-[#8B5CF6] group-hover:gap-2" },
   { num: "text-[#F06438]", band: "bg-[#FDEEE7] border-[#F06438]/25", arrow: "text-[#F06438] group-hover:gap-2" },
   { num: "text-[#0F8B74]", band: "bg-[#DFF5EE] border-[#0F8B74]/25", arrow: "text-[#0F8B74] group-hover:gap-2" },
   { num: "text-[#3B82F6]", band: "bg-[#E8F0FE] border-[#3B82F6]/25", arrow: "text-[#3B82F6] group-hover:gap-2" },
   { num: "text-[#B8860B]", band: "bg-[#FFF3D6] border-[#F7B731]/50", arrow: "text-[#B8860B] group-hover:gap-2" },
-  { num: "text-[#8B5CF6]", band: "bg-[#F0EBFE] border-[#8B5CF6]/25", arrow: "text-[#8B5CF6] group-hover:gap-2" },
+  { num: "text-[#E11D48]", band: "bg-[#FDE8EE] border-[#E11D48]/25", arrow: "text-[#E11D48] group-hover:gap-2" },
 ];
 
 export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void }) {
@@ -55,22 +57,16 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
-                onClick={() => onNavigate("fomo")}
+                onClick={() => onNavigate("game")}
                 className="inline-flex items-center gap-2 rounded-full bg-[#F06438] px-6 py-3 text-sm font-bold text-white hover:brightness-95 transition"
               >
-                Bắt đầu ngay <ArrowRight className="w-4 h-4" />
+                <Gamepad2 className="w-4 h-4" /> Bắt đầu Trải nghiệm (01)
               </button>
               <button
                 onClick={() => onNavigate("jomo")}
                 className="inline-flex items-center gap-2 rounded-full bg-white border border-[#0F8B74]/25 px-6 py-3 text-sm font-bold text-[#0B6E5E] hover:border-[#0F8B74] transition"
               >
                 Tiếp tục Sổ tay {doneDays > 0 ? `(${Math.min(doneDays + 1, 21)}/21)` : "(Ngày 1/21)"}
-              </button>
-              <button
-                onClick={() => onNavigate("game")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#F7B731]/25 border border-[#F7B731] px-5 py-3 text-sm font-bold text-[#9a6b00] hover:bg-[#F7B731]/40 transition"
-              >
-                <Gamepad2 className="w-4 h-4" /> Chơi Game
               </button>
               <a
                 href="#ve-de-tai"
@@ -91,8 +87,8 @@ export default function Home({ onNavigate }: { onNavigate: (t: TabId) => void })
 
       {/* Roadmap: 3 thẻ trên + 2 thẻ rộng dưới, nút luôn thẳng hàng ở đáy */}
       <section>
-        <h2 className="text-xl font-extrabold text-slate-800 mb-1">Lộ trình 5 chặng trải nghiệm</h2>
-        <p className="text-sm text-slate-500 mb-5">Bắt đầu từ hiểu bản thân, thực hành 21 ngày, rồi tổng kết và tự đánh giá năng lực số của em.</p>
+        <h2 className="text-xl font-extrabold text-slate-800 mb-1">Lộ trình 6 chặng trải nghiệm</h2>
+        <p className="text-sm text-slate-500 mb-5">Bắt đầu từ chơi game nhận diện FOMO, trải qua Bách khoa và 21 ngày thực hành, rồi tổng kết đánh giá.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {STEPS.map((s, i) => {
             const meta = stepMeta(s.id);

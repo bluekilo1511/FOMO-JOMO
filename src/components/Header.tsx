@@ -6,13 +6,13 @@ import type { TabId } from "../types";
 
 export const TABS: { id: TabId; label: string; shortLabel: string; step?: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "home", label: "Trang chủ", shortLabel: "Trang chủ", icon: Home },
-  { id: "fomo", label: "Bách khoa FOMO & JOMO", shortLabel: "Bách khoa", step: "01", icon: BookOpen },
-  { id: "jomo", label: "Trải nghiệm 21 ngày JOMO", shortLabel: "21 ngày", step: "02", icon: CalendarCheck },
-  { id: "media", label: "Podcast & Video", shortLabel: "Podcast", step: "03", icon: Podcast },
-  { id: "guide", label: "Cẩm nang tổng kết", shortLabel: "Cẩm nang", step: "04", icon: LibraryBig },
-  { id: "evaluate", label: "Đánh giá sau trải nghiệm", shortLabel: "Đánh giá", step: "05", icon: ClipboardCheck },
+  { id: "game", label: "Trải nghiệm Game — Nhận diện FOMO", shortLabel: "Game", step: "01", icon: Gamepad2 },
+  { id: "fomo", label: "Bách khoa FOMO & JOMO", shortLabel: "Bách khoa", step: "02", icon: BookOpen },
+  { id: "jomo", label: "Trải nghiệm 21 ngày JOMO", shortLabel: "21 ngày", step: "03", icon: CalendarCheck },
+  { id: "media", label: "Podcast & Video", shortLabel: "Podcast", step: "04", icon: Podcast },
+  { id: "guide", label: "Cẩm nang tổng kết", shortLabel: "Cẩm nang", step: "05", icon: LibraryBig },
+  { id: "evaluate", label: "Đánh giá sau trải nghiệm", shortLabel: "Đánh giá", step: "06", icon: ClipboardCheck },
   { id: "partners", label: "Giáo viên & Phụ huynh", shortLabel: "GV & PH", icon: Users },
-  { id: "game", label: "Trò chơi", shortLabel: "Trò chơi", icon: Gamepad2 },
 ];
 
 function NightToggle() {
@@ -78,7 +78,7 @@ export default function Header({
           </button>
 
           <nav className="hidden lg:flex items-center gap-1">
-            {TABS.filter((t) => t.id !== "partners" && t.id !== "game").map((t) => (
+            {TABS.filter((t) => t.id !== "partners").map((t) => (
               <button
                 key={t.id}
                 onClick={() => go(t.id)}

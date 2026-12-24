@@ -114,7 +114,7 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
             <CircleDot className="w-4 h-4" /> Dấu hiệu FOMO của chính em
           </p>
           <p className="text-xs text-slate-500 mt-1 mb-4">
-            Tick những dấu hiệu em hay gặp — hệ thống sẽ gợi ý ưu tiên ngày thực hành phù hợp ở Chặng 2.
+            Tick những dấu hiệu em hay gặp — hệ thống sẽ gợi ý ưu tiên ngày thực hành phù hợp ở Chặng 3.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {FOMO_SIGNS.map((s) => {
@@ -146,14 +146,14 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
             <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#0F8B74]/25 bg-[#DFF5EE] px-4 py-3">
               <p className="text-xs sm:text-sm text-slate-700 flex-1 leading-relaxed">
                 Dựa trên <strong className="text-[#0F8B74]">{signs.length} dấu hiệu</strong> bạn chọn ({dayCount} ngày liên quan),
-                Chặng 2 đã đánh dấu ưu tiên các ngày phù hợp nhất cho bạn.
+                Chặng 3 đã đánh dấu ưu tiên các ngày phù hợp nhất cho bạn.
               </p>
               {onNavigate && (
                 <button
                   onClick={() => onNavigate("jomo")}
                   className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#0F8B74] px-4 py-2 text-xs font-bold text-white hover:bg-[#0B6E5E] transition"
                 >
-                  Đến Chặng 2 <ArrowRight className="w-3.5 h-3.5" />
+                  Đến Chặng 3 <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -265,7 +265,7 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
         </div>
       )}
 
-      {/* Bộ lọc 3 câu hỏi vàng — chuyển tiếp sang Chặng 2 */}
+      {/* Bộ lọc 3 câu hỏi vàng — chuyển tiếp sang Chặng 3 */}
       <div className="pt-4">
         <SmartFilter />
       </div>

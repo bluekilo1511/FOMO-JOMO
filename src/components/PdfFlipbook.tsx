@@ -38,25 +38,30 @@ function PlaceholderPages({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-async function pdfToImages(data: ArrayBuffer, maxPages = 60): Promise<string[]> {
+async function pdfToImages(
+  data: ArrayBuffer,
+  maxPages = 60
+): Promise<{ images: string[]; ratio: number }> {
   const pdf = await pdfjsLib.getDocument({ data }).promise;
   const out: string[] = [];
   const n = Math.min(pdf.numPages, maxPages);
+  let ratio = 0.707;
+  const renderScale = Math.max(2, window.devicePixelRatio || 1);
   for (let i = 1; i <= n; i++) {
     const page = await pdf.getPage(i);
     const base = page.getViewport({ scale: 1 });
-    const scale = 900 / base.width;
-    const vp = page.getViewport({ scale });
+    if (i === 1) ratio = base.width / base.height;
+    const vp = page.getViewport({ scale: renderScale });
     const canvas = document.createElement("canvas");
-    canvas.width = vp.width;
-    canvas.height = vp.height;
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
     const ctx = canvas.getContext("2d")!;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvas, viewport: vp } as any).promise;
-    out.push(canvas.toDataURL("image/jpeg", 0.82));
+    out.push(canvas.toDataURL("image/jpeg", 0.85));
   }
-  return out;
+  return { images: out, ratio };
 }
 
 export default function PdfFlipbook({
@@ -67,6 +72,8 @@ export default function PdfFlipbook({
   const fileRef = useRef<HTMLInputElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const [pages, setPages] = useState<string[] | null>(null);
+  const [ratio, setRatio] = useState(0.707);
+  const [isMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
   const [loading, setLoading] = useState(true);
   const [isPlaceholder, setIsPlaceholder] = useState(false);
   const [page, setPage] = useState(0);
@@ -104,8 +111,9 @@ export default function PdfFlipbook({
     setLoading(true);
     setError("");
     try {
-      const imgs = await pdfToImages(buf);
-      setPages(imgs);
+      const { images, ratio: r } = await pdfToImages(buf);
+      setPages(images);
+      setRatio(r);
       setIsPlaceholder(false);
     } catch {
       setError("Không đọc được file PDF này.");
@@ -157,7 +165,7 @@ export default function PdfFlipbook({
   }, [onClose, swish]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0F172A]/70 backdrop-blur-sm flex flex-col" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-md flex flex-col" onClick={onClose}>
       {/* Toolbar trên */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 text-white" onClick={(e) => e.stopPropagation()}>
         <div className="min-w-0">
@@ -190,28 +198,36 @@ export default function PdfFlipbook({
         </div>
       </div>
 
-      {/* Sách */}
+      {/* Sách — kích thước đúng tỉ lệ trang PDF thật */}
       <div className="flex-1 flex items-center justify-center px-3 sm:px-8 pb-4 min-h-0" onClick={(e) => e.stopPropagation()}>
-        <div ref={wrapRef} className="w-full flex items-center justify-center" style={{ maxWidth: 1100 * zoom }}>
+        {(() => {
+          const pageHeight = Math.min(Math.floor(window.innerHeight - 150), 760);
+          let pageWidth = Math.floor(pageHeight * ratio);
+          if (!isMobile && pageWidth * 2 > window.innerWidth - 100) {
+            pageWidth = Math.floor((window.innerWidth - 100) / 2);
+          }
+          return (
+        <div ref={wrapRef} className="w-full flex items-center justify-center">
           {loading ? (
             <p className="text-white/70 text-sm">Đang tải trang sách…</p>
           ) : (
             <div style={{ transform: `scale(${zoom})`, transformOrigin: "center" }} className="transition-transform">
               <HTMLFlipBook
                 ref={bookRef}
-                width={800}
-                height={560}
-                size="stretch"
-                minWidth={300}
-                maxWidth={1100}
-                minHeight={380}
-                maxHeight={760}
+                width={pageWidth}
+                height={pageHeight}
+                size="fixed"
+                minWidth={pageWidth}
+                maxWidth={pageWidth}
+                minHeight={pageHeight}
+                maxHeight={pageHeight}
+                autoSize={false}
+                style={{}}
                 startPage={0}
                 startZIndex={0}
-                autoSize={false}
                 drawShadow
                 flippingTime={650}
-                usePortrait
+                usePortrait={isMobile}
                 maxShadowOpacity={0.4}
                 showCover
                 mobileScrollSupport
@@ -221,15 +237,14 @@ export default function PdfFlipbook({
                 showPageCorners
                 disableFlipByClick={false}
                 onFlip={() => { setPage(bookRef.current?.getCurrentPageIndex?.() ?? page); swish(); }}
-                className="w-full"
-                style={{}}
+                className="mx-auto"
               >
                 {isPlaceholder || !pages ? (
                   <PlaceholderPages title={title} sub={sub} />
                 ) : (
                   pages.map((src, i) => (
                     <div key={i} className="h-full w-full bg-white overflow-hidden">
-                      <img src={src} alt={`Trang ${i + 1}`} className="h-full w-full object-contain" draggable={false} />
+                      <img src={src} alt={`Trang ${i + 1}`} className="h-full w-full object-cover" draggable={false} />
                     </div>
                   ))
                 )}
@@ -237,6 +252,8 @@ export default function PdfFlipbook({
             </div>
           )}
         </div>
+          );
+        })()}
       </div>
 
       {/* Toolbar dưới */}
