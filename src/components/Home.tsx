@@ -3,7 +3,7 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { TabId, JomoDayRecord, AssessmentRecord } from "../types";
 
 const STEPS: { id: TabId; num: string; title: string; desc: string }[] = [
-  { id: "game", num: "01", title: "Trải nghiệm Game", desc: "Nhận diện FOMO qua tình huống thực tế." },
+  { id: "game", num: "01", title: "Thoát Bẫy 23:59", desc: "Sống thử 1 buổi tối & tự nhận diện bẫy FOMO." },
   { id: "fomo", num: "02", title: "Bách khoa", desc: "FOMO & JOMO + Hộp thư ẩn danh." },
   { id: "jomo", num: "03", title: "21 ngày", desc: "Sổ tay & nhật ký JOMO mỗi ngày." },
   { id: "media", num: "04", title: "Podcast", desc: "Bài hát & video ngắn FOMO → JOMO." },

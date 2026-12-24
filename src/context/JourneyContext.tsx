@@ -33,6 +33,8 @@ export interface Track {
 interface JourneyCtx {
   signs: string[];
   toggleSign: (id: string) => void;
+  relates: string[];
+  toggleRelate: (id: string) => void;
   track: Track | null;
   isPlaying: boolean;
   currentTime: number;
@@ -53,6 +55,7 @@ export function useJourney(): JourneyCtx {
 
 export function JourneyProvider({ children }: { children: ReactNode }) {
   const [signs, setSigns] = useLocalStorage<string[]>("fomo_signs", []);
+  const [relates, setRelates] = useLocalStorage<string[]>("fomo_relates", []);
   const [track, setTrack] = useState<Track | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -62,6 +65,10 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   const toggleSign = useCallback((id: string) => {
     setSigns((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
   }, [setSigns]);
+
+  const toggleRelate = useCallback((id: string) => {
+    setRelates((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+  }, [setRelates]);
 
   const ensureAudio = () => {
     if (!audioRef.current) {
@@ -106,9 +113,9 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<JourneyCtx>(() => ({
-    signs, toggleSign, track, isPlaying, currentTime, duration,
+    signs, toggleSign, relates, toggleRelate, track, isPlaying, currentTime, duration,
     playTrack, togglePlay, stopTrack, seek,
-  }), [signs, toggleSign, track, isPlaying, currentTime, duration, playTrack, togglePlay, stopTrack, seek]);
+  }), [signs, toggleSign, relates, toggleRelate, track, isPlaying, currentTime, duration, playTrack, togglePlay, stopTrack, seek]);
 
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 

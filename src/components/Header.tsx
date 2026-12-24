@@ -6,7 +6,7 @@ import type { TabId } from "../types";
 
 export const TABS: { id: TabId; label: string; shortLabel: string; step?: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "home", label: "Trang chủ", shortLabel: "Trang chủ", icon: Home },
-  { id: "game", label: "Trải nghiệm Game — Nhận diện FOMO", shortLabel: "Game", step: "01", icon: Gamepad2 },
+  { id: "game", label: "Bạn có đang bị FOMO không?", shortLabel: "FOMO?", step: "01", icon: Gamepad2 },
   { id: "fomo", label: "Bách khoa FOMO & JOMO", shortLabel: "Bách khoa", step: "02", icon: BookOpen },
   { id: "jomo", label: "Trải nghiệm 21 ngày JOMO", shortLabel: "21 ngày", step: "03", icon: CalendarCheck },
   { id: "media", label: "Podcast & Video", shortLabel: "Podcast", step: "04", icon: Podcast },
