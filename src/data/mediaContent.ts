@@ -13,21 +13,21 @@ export const AUDIO_ITEMS: MediaItem[] = [
     title: "Tập 1: FOMO là gì? Vì sao não mình 'nghiện' tin tức",
     desc: "Nhóm tác giả trò chuyện về cơ chế tâm lý phía sau hội chứng sợ bị bỏ lỡ và cách não bộ phản ứng với thông báo.",
     dur: "12 phút",
-    src: "",
+    src: "/media/audio/podcast-1.webm",
   },
   {
     id: "a2",
     title: "Tập 2: Từ doomscrolling đến JOMO — một ngày bình yên",
     desc: "Một ngày thực tế của học sinh THCS khi bắt đầu thực hành tắt thông báo và sống chậm lại.",
     dur: "15 phút",
-    src: "",
+    src: "/media/audio/podcast-2.webm",
   },
   {
     id: "a3",
     title: "Tập 3: Nói KHÔNG với trào lưu — giữ giá trị của riêng mình",
     desc: "Vì sao không cần tham gia mọi cuộc vui trên mạng để có giá trị, và cách từ chối khéo léo.",
     dur: "10 phút",
-    src: "",
+    src: "/media/audio/podcast-3.webm",
   },
 ];
 
