@@ -203,7 +203,9 @@ export default function PdfFlipbook({
         {(() => {
           const pageHeight = Math.min(Math.floor(window.innerHeight - 150), 760);
           let pageWidth = Math.floor(pageHeight * ratio);
-          if (!isMobile && pageWidth * 2 > window.innerWidth - 100) {
+          if (isMobile) {
+            pageWidth = Math.min(pageWidth, window.innerWidth - 32);
+          } else if (pageWidth * 2 > window.innerWidth - 100) {
             pageWidth = Math.floor((window.innerWidth - 100) / 2);
           }
           return (

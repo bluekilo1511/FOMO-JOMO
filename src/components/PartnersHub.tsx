@@ -112,7 +112,7 @@ export default function PartnersHub() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 grid grid-cols-2 gap-6">
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-6">Con cam kết</p>
                 <div className="border-b border-slate-300 pb-1 text-center text-sm italic text-slate-500">(ký tên)</div>

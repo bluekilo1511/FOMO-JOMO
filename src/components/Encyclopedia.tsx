@@ -284,7 +284,7 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
                   {/* Mặt trước — thẻ bóc bẫy đầy đặn */}
                   <button
                     onClick={() => setOpenId(open ? null : entry.id)}
-                    className={`flip-face card !p-4 text-left transition hover:shadow-md ${
+                    className={`flip-face card !p-4 text-left transition hover:shadow-md overflow-hidden ${
                       isFomo ? "!bg-[#FDF1EC]" : "!bg-[#EDF7F3]"
                     }`}
                     style={{ borderTop: `4px solid ${isFomo ? "#F06438" : "#0F8B74"}` }}
@@ -328,8 +328,8 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
                   >
                     <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Giải mã nhanh</p>
                     <div className="mt-2 space-y-2.5 text-[13px] leading-snug">
-                      <p><span className="font-bold text-[#F7B731]">Vì sao dễ dính?</span> {firstSentence}</p>
-                      <p><span className="font-bold text-[#F7B731]">Mẹo gỡ trong 10 giây:</span> {tipSentence}</p>
+                      <p className="line-clamp-3"><span className="font-bold text-[#F7B731]">Vì sao dễ dính?</span> {firstSentence}</p>
+                      <p className="line-clamp-3"><span className="font-bold text-[#F7B731]">Mẹo gỡ trong 10 giây:</span> {tipSentence}</p>
                     </div>
                     <div className="mt-auto pt-2 flex items-center justify-between">
                       <button

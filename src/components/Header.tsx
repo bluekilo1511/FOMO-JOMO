@@ -77,7 +77,7 @@ export default function Header({
             </div>
           </button>
 
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {TABS.filter((t) => t.id !== "partners").map((t) => (
               <button
                 key={t.id}
@@ -98,24 +98,13 @@ export default function Header({
             <button
               onClick={() => go("partners")}
               title="Giáo viên & Phụ huynh"
-              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
+              className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
                 active === "partners"
                   ? "bg-slate-700 text-white border-slate-700"
                   : "text-slate-600 border-slate-200 hover:border-slate-400 bg-white"
               }`}
             >
               <Users className="w-4 h-4" /> GV & PH
-            </button>
-            <button
-              onClick={() => go("game")}
-              title="Trò chơi tình huống JOMO"
-              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
-                active === "game"
-                  ? "bg-[#0F8B74] text-white border-[#0F8B74]"
-                  : "text-slate-600 border-slate-200 hover:border-[#0F8B74] bg-white"
-              }`}
-            >
-              <Gamepad2 className="w-4 h-4" /> Trò chơi
             </button>
             <NightToggle />
             <button
@@ -130,7 +119,7 @@ export default function Header({
               {demoMode ? <Sparkles className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
             </button>
             <button
-              className="lg:hidden btn-ghost px-3 py-2"
+              className="xl:hidden btn-ghost px-3 py-2"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Menu"
             >
@@ -146,7 +135,7 @@ export default function Header({
         </div>
 
         {mobileOpen && (
-          <nav className="lg:hidden pb-3 grid grid-cols-2 gap-1.5">
+          <nav className="xl:hidden pb-3 grid grid-cols-2 gap-1.5">
             {TABS.map((t) => {
               return (
                 <button
