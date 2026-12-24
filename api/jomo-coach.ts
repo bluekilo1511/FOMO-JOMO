@@ -1,6 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "http";
 
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+];
 
 const SYSTEM_PROMPT = `Bạn là "Rùa JOMO" – Người bạn đồng hành tâm lí của học sinh THCS Việt Nam (11–15 tuổi), đồng hành cùng dự án giáo dục "Vượt bẫy FOMO – JOMO Journey".
 
@@ -107,8 +113,8 @@ export default async function handler(req: IncomingMessage, res: ServerlessRespo
         body: JSON.stringify(requestBody),
       });
 
-      if (res.status === 429 || res.status === 503) {
-        continue; // quota / overloaded -> try next model
+      if (res.status === 429 || res.status === 503 || res.status === 404) {
+        continue; // quota / overloaded / unknown model -> try next model
       }
       if (!res.ok) {
         return send(res, 200, { reply: FALLBACK_REPLIES[mode], isFallback: true });
