@@ -74,7 +74,7 @@ export default function App() {
 
   return (
     <JourneyProvider>
-    <div className="min-h-screen flex flex-col bg-[#F6F7F5] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[#FBF9F4] overflow-x-hidden">
       <Header active={tab} onSelect={navigate} demoMode={demoMode} onToggleDemo={toggleDemo} />
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8" key={dataVersion}>
         {tab === "home" && <Home onNavigate={navigate} />}

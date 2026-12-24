@@ -686,7 +686,7 @@ export default function RpgGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: T
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs">
         <span className="font-bold text-teal-900 tabular-nums">🕐 {hud.t}</span>
-        {([["Bài tập", hud.focus, "#14B8A6"], ["Tâm trạng", hud.mood, "#F2A922"], ["Tỉnh táo", hud.energy, "#6366F1"]] as const).map(([l, v, c]) => (
+        {([["Bài tập", hud.focus, "#14B8A6"], ["Tâm trạng", hud.mood, "#F7B731"], ["Tỉnh táo", hud.energy, "#6366F1"]] as const).map(([l, v, c]) => (
           <span key={l} className="flex items-center gap-1">
             <span className="text-slate-500">{l}</span>
             <span className="w-12 h-1.5 bg-slate-200 rounded-full overflow-hidden inline-block"><span className="block h-full rounded-full" style={{ width: `${v}%`, background: c }} /></span>

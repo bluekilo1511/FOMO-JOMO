@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import HTMLFlipBook from "react-pageflip";
 import * as pdfjsLib from "pdfjs-dist";
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import {
   ChevronLeft, ChevronRight, X, Maximize2, Minimize2, Download,
   Volume2, VolumeX, FileUp, ZoomIn, ZoomOut,
 } from "lucide-react";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const PLACEHOLDER_NOTE = "Đang chờ nạp file PDF chính thức";
 
@@ -17,7 +15,7 @@ function PlaceholderPages({ title, sub }: { title: string; sub: string }) {
   const base = "h-full w-full flex flex-col items-center justify-center text-center p-8 select-none";
   return (
     <>
-      <div className={`${base} bg-[#0D7A68] text-white`}>
+      <div className={`${base} bg-[#0F8B74] text-white`}>
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/60">Trường THCS Chu Văn An – Ea Kar</p>
         <h3 className="font-display text-2xl sm:text-3xl font-bold mt-3 leading-tight">{title}</h3>
         <p className="text-sm text-white/75 mt-2">{sub}</p>
@@ -26,9 +24,9 @@ function PlaceholderPages({ title, sub }: { title: string; sub: string }) {
       </div>
       {[1, 2, 3].map((i) => (
         <div key={i} className={`${base} bg-[#FDFBF7] text-[#0F172A]`}>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#0D7A68]">Mục {i}</p>
-          <div className="w-10 h-10 rounded-full border-2 border-[#E3F5F0] flex items-center justify-center my-4">
-            <span className="font-mono text-sm font-bold text-[#0D7A68]">{i}</span>
+          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#0F8B74]">Mục {i}</p>
+          <div className="w-10 h-10 rounded-full border-2 border-[#DFF5EE] flex items-center justify-center my-4">
+            <span className="font-mono text-sm font-bold text-[#0F8B74]">{i}</span>
           </div>
           <p className="text-sm font-semibold">{PLACEHOLDER_NOTE}</p>
           <p className="text-xs text-slate-400 mt-2 max-w-[220px] leading-relaxed">
@@ -257,7 +255,7 @@ export default function PdfFlipbook({
             max={total - 1}
             value={page}
             onChange={(e) => goTo(parseInt(e.target.value))}
-            className="w-28 sm:w-40 accent-[#F2A922]"
+            className="w-28 sm:w-40 accent-[#F7B731]"
           />
           <span className="w-px h-5 bg-white/20 mx-1" />
           <button onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))} className="p-1.5 rounded-lg text-white hover:bg-white/15 transition" aria-label="Thu nhỏ">

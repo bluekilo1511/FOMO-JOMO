@@ -13,8 +13,8 @@ function MediaCard({ item, kind }: { item: MediaItem; kind: "audio" | "video" })
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col">
       <div className="flex items-center gap-3 mb-3">
-        <div className="w-11 h-11 rounded-xl bg-[#E3F5F0] border border-[#0D7A68]/20 flex items-center justify-center">
-          <Icon className="w-5 h-5 text-[#0D7A68]" />
+        <div className="w-11 h-11 rounded-xl bg-[#DFF5EE] border border-[#0F8B74]/20 flex items-center justify-center">
+          <Icon className="w-5 h-5 text-[#0F8B74]" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{item.dur}</p>
@@ -24,7 +24,7 @@ function MediaCard({ item, kind }: { item: MediaItem; kind: "audio" | "video" })
           <button
             onClick={() => (isCurrent ? togglePlay() : playTrack({ id: item.id, title: item.title, src: item.src }))}
             className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition ${
-              isCurrent && isPlaying ? "bg-[#0D7A68] text-white" : "border border-[#0D7A68]/30 text-[#0D7A68] hover:bg-[#E3F5F0]"
+              isCurrent && isPlaying ? "bg-[#0F8B74] text-white" : "border border-[#0F8B74]/30 text-[#0F8B74] hover:bg-[#DFF5EE]"
             }`}
             aria-label={isCurrent && isPlaying ? "Tạm dừng" : "Phát"}
           >
@@ -62,7 +62,7 @@ export default function MediaLibrary() {
             key={id}
             onClick={() => setTab(id)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition ${
-              tab === id ? "bg-[#0D7A68] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#0D7A68]"
+              tab === id ? "bg-[#0F8B74] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#0F8B74]"
             }`}
           >
             <Icon className="w-4 h-4" /> {label}

@@ -27,7 +27,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm B – Khả năng Tự kiểm soát & Quản lý thời gian số",
     shortLabel: "Nhóm B",
     icon: "Timer",
-    color: "#0D7A68",
+    color: "#0F8B74",
     questions: [
       "Em tự chủ động giới hạn thời gian sử dụng mạng xã hội hàng ngày (ví dụ: đặt hẹn giờ ứng dụng, tắt máy trước khi ngủ).",
       "Em không bị lôi kéo vào việc lướt mạng xã hội liên tục (doomscrolling) khi đang làm bài tập hoặc ôn thi.",
@@ -41,7 +41,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm C – Trải nghiệm & Kết nối cuộc sống thực tế",
     shortLabel: "Nhóm C",
     icon: "Users",
-    color: "#E05A2B",
+    color: "#F06438",
     questions: [
       "Em ưu tiên dành thời gian trò chuyện trực tiếp, chơi thể thao hoặc tham gia câu lạc bộ hơn là nhắn tin trên mạng.",
       "Em có thể tận hưởng trọn vẹn một chuyến đi chơi/buổi tiệc mà không cần phải chụp ảnh đăng mạng liên tục.",
@@ -55,7 +55,7 @@ export const ASSESSMENT_DIMENSIONS: AssessmentDimension[] = [
     label: "Nhóm D – Năng lực Hành vi số & An toàn tâm lý số",
     shortLabel: "Nhóm D",
     icon: "ShieldCheck",
-    color: "#F2A922",
+    color: "#F7B731",
     questions: [
       "Em biết cách chọn lọc nội dung lành mạnh, tích cực để theo dõi trên không gian mạng.",
       "Em chủ động hủy theo dõi (unfollow) hoặc ẩn (mute) các trang/bản tin gây áp lực tâm lý hoặc cảm xúc tiêu cực.",
@@ -80,7 +80,7 @@ export const RESULT_LEVELS = [
     max: 49,
     level: "Mức độ Thấp",
     tag: "Nguy cơ FOMO cao",
-    color: "#E05A2B",
+    color: "#F06438",
     advice:
       "Em đang phụ thuộc nhiều vào mạng xã hội và dễ lo âu khi bỏ lỡ thông tin. Hãy tham gia trọn vẹn mô hình can thiệp và thực hành Cẩm nang FOMO CHECK – JOMO JOURNEY — bắt đầu từ Tuần 1 của Sổ tay 21 ngày.",
   },
@@ -89,7 +89,7 @@ export const RESULT_LEVELS = [
     max: 74,
     level: "Mức độ Trung bình",
     tag: "Đang chuyển đổi",
-    color: "#F2A922",
+    color: "#F7B731",
     advice:
       "Em đã có nhận thức ban đầu về JOMO nhưng khả năng tự kiểm soát chưa ổn định. Cần rèn luyện thêm kỹ năng quản lý thời gian số và thiết lập ranh giới thiết bị — tập trung Tuần 2 của hành trình.",
   },
@@ -98,7 +98,7 @@ export const RESULT_LEVELS = [
     max: 100,
     level: "Mức độ Cao",
     tag: "Thực hành JOMO tốt",
-    color: "#0D7A68",
+    color: "#0F8B74",
     advice:
       "Em có năng lực hành vi số vững vàng, tự chủ trong sử dụng công nghệ và tận hưởng cuộc sống thực tế tốt. Em có thể đảm nhận vai trò Đại sứ JOMO — hãy thử Ngày 20: lan tỏa tinh thần JOMO cho bạn bè!",
   },

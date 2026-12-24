@@ -125,7 +125,7 @@ export default function Assessment() {
                     <PolarGrid stroke="#d7ddd9" />
                     <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#0F172A", fontWeight: 600 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar dataKey="score" stroke="#0D7A68" fill="#0D7A68" fillOpacity={0.3} strokeWidth={2} />
+                    <Radar dataKey="score" stroke="#0F8B74" fill="#0F8B74" fillOpacity={0.3} strokeWidth={2} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
@@ -225,7 +225,7 @@ export default function Assessment() {
                 <XAxis dataKey="date" tickFormatter={(t) => new Date(t).toLocaleDateString("vi-VN")} tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip labelFormatter={(t) => new Date(t as number).toLocaleDateString("vi-VN")} />
-                <Bar dataKey="scores" name="Tổng" fill="#0D7A68" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="scores" name="Tổng" fill="#0F8B74" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

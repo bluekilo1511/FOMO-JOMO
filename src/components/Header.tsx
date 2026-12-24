@@ -62,7 +62,7 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F6F7F5]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
+    <header className="sticky top-0 z-40 bg-[#FBF9F4]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-3">
           <button onClick={() => go("home")} className="flex items-center gap-2.5 shrink-0">
@@ -72,8 +72,8 @@ export default function Header({
               className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-contain bg-white border border-slate-200 shadow-sm"
             />
             <div className="text-left leading-tight">
-              <p className="font-extrabold text-slate-800 text-sm sm:text-base">Vượt bẫy FOMO</p>
-              <p className="text-[10px] sm:text-xs text-teal-700 font-semibold tracking-wide">JOMO JOURNEY</p>
+              <p className="font-extrabold text-slate-800 text-sm sm:text-base">FOMO CHECK</p>
+              <p className="text-[10px] sm:text-xs text-[#0F8B74] font-semibold tracking-wide">JOMO JOURNEY</p>
             </div>
           </button>
 
@@ -111,8 +111,8 @@ export default function Header({
               title="Trò chơi tình huống JOMO"
               className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
                 active === "game"
-                  ? "bg-[#0D7A68] text-white border-[#0D7A68]"
-                  : "text-slate-600 border-slate-200 hover:border-[#0D7A68] bg-white"
+                  ? "bg-[#0F8B74] text-white border-[#0F8B74]"
+                  : "text-slate-600 border-slate-200 hover:border-[#0F8B74] bg-white"
               }`}
             >
               <Gamepad2 className="w-4 h-4" /> Trò chơi

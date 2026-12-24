@@ -43,8 +43,8 @@ function ProgressChart({ records }: { records: Record<number, JomoDayRecord> }) 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <p className="text-sm font-bold text-slate-800">Biểu đồ tiến bộ thực hành</p>
         <div className="flex items-center gap-4 text-[11px] text-slate-500">
-          <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-[#0D7A68] inline-block" /> Ngày hoàn thành (tích lũy)</span>
-          {hasMetrics && <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-[#E05A2B] inline-block" /> Chỉ số tự đánh giá (giờ/điểm)</span>}
+          <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-[#0F8B74] inline-block" /> Ngày hoàn thành (tích lũy)</span>
+          {hasMetrics && <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 bg-[#F06438] inline-block" /> Chỉ số tự đánh giá (giờ/điểm)</span>}
         </div>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-40">
@@ -54,11 +54,11 @@ function ProgressChart({ records }: { records: Record<number, JomoDayRecord> }) 
             <text x={PAD - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#8A939B" className="num">{v}</text>
           </g>
         ))}
-        <polyline points={cumLine} fill="none" stroke="#0D7A68" strokeWidth="2.5" strokeLinejoin="round" />
+        <polyline points={cumLine} fill="none" stroke="#0F8B74" strokeWidth="2.5" strokeLinejoin="round" />
         {hasMetrics && (
           <>
             {screenHours.map((v, i) => v != null && (
-              <circle key={`s${i}`} cx={x(i)} cy={H - PAD - (Math.min(v, 12) / 12) * (H - PAD * 2)} r="3.5" fill="#E05A2B" />
+              <circle key={`s${i}`} cx={x(i)} cy={H - PAD - (Math.min(v, 12) / 12) * (H - PAD * 2)} r="3.5" fill="#F06438" />
             ))}
             {peaceScore.map((v, i) => v != null && (
               <circle key={`p${i}`} cx={x(i)} cy={H - PAD - (Math.min(v, 10) / 10) * (H - PAD * 2)} r="3.5" fill="#A16207" />
@@ -227,10 +227,10 @@ export default function JomoJourney({
           const active = weekTab === w.week;
           const palette =
             w.week === 1
-              ? active ? "bg-amber-100 border-amber-400 text-amber-900" : "bg-white border-slate-200 text-slate-500 hover:border-amber-300"
+              ? active ? "bg-[#FFF3D6] border-[#F7B731] text-[#7a5200]" : "bg-white border-slate-200 text-slate-500 hover:border-[#F7B731]/60"
               : w.week === 2
-                ? active ? "bg-teal-100 border-teal-400 text-teal-900" : "bg-white border-slate-200 text-slate-500 hover:border-teal-300"
-                : active ? "bg-[#E3F5F0] border-[#0D7A68] text-[#0F172A]" : "bg-white border-slate-200 text-slate-500 hover:border-[#0D7A68]/40";
+                ? active ? "bg-[#E8F0FE] border-[#3B82F6] text-[#1e40af]" : "bg-white border-slate-200 text-slate-500 hover:border-[#3B82F6]/50"
+                : active ? "bg-[#DFF5EE] border-[#0F8B74] text-[#0F172A]" : "bg-white border-slate-200 text-slate-500 hover:border-[#0F8B74]/40";
           const done = JOMO_DAYS.filter((d) => d.week === w.week && records[d.day]?.done).length;
           return (
             <button
@@ -254,7 +254,7 @@ export default function JomoJourney({
                 <h3 className="font-extrabold text-slate-800 text-sm">{week.label}</h3>
                 <p className="text-[11px] text-slate-400">{week.subtitle} • {week.days}</p>
               </div>
-              <span className="text-[11px] font-bold text-[#0D7A68]">{days.filter((d) => records[d.day]?.done).length}/7 hoàn thành</span>
+              <span className="text-[11px] font-bold text-[#0F8B74]">{days.filter((d) => records[d.day]?.done).length}/7 hoàn thành</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {days.map((d) => {
@@ -265,26 +265,26 @@ export default function JomoJourney({
                     key={d.day}
                     onClick={() => openDay(d.day)}
                     className={`relative text-left rounded-xl border p-4 pt-5 transition hover:shadow-md bg-white ${
-                      isDone ? "border-[#0D7A68]/40" : "border-slate-200 hover:border-teal-300"
+                      isDone ? "border-[#0F8B74]/40" : "border-slate-200 hover:border-teal-300"
                     }`}
                   >
                     {isDone && (
-                      <span className="absolute -top-2.5 right-3 rotate-[-6deg] inline-flex items-center gap-1 rounded-full border-2 border-[#0D7A68] bg-[#E3F5F0] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#0D7A68]">
+                      <span className="absolute -top-2.5 right-3 rotate-[-6deg] inline-flex items-center gap-1 rounded-full border-2 border-[#0F8B74] bg-[#DFF5EE] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#0F8B74]">
                         <CheckCircle2 className="w-3 h-3" /> Hoàn thành
                       </span>
                     )}
                     {prioDays.has(d.day) && (
-                      <span className="absolute -top-2.5 left-3 rotate-[4deg] inline-flex items-center rounded-full border border-[#E05A2B]/50 bg-[#FDECE6] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#E05A2B]">
+                      <span className="absolute -top-2.5 left-3 rotate-[4deg] inline-flex items-center rounded-full border border-[#F06438]/50 bg-[#FDEEE7] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#F06438]">
                         Ưu tiên cho bạn
                       </span>
                     )}
                     <div className="flex items-center justify-between mb-2">
-                      <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isDone ? "bg-[#0D7A68] text-white" : "bg-slate-100 text-slate-500"}`}>
+                      <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isDone ? "bg-[#0F8B74] text-white" : "bg-slate-100 text-slate-500"}`}>
                         Ngày {d.day}
                       </span>
                     </div>
                     <p className="font-bold text-slate-800 text-sm leading-snug">{d.title}</p>
-                    <p className="text-xs text-[#0D7A68] italic mt-1.5 leading-snug">"{d.message}"</p>
+                    <p className="text-xs text-[#0F8B74] italic mt-1.5 leading-snug">"{d.message}"</p>
                   </button>
                 );
               })}
@@ -306,20 +306,20 @@ export default function JomoJourney({
             {/* Trang trái — chủ đề & thử thách */}
             <div className="bg-[#FDFBF7] p-6 sm:p-7 flex flex-col">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#0D7A68] text-white">
+                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#0F8B74] text-white">
                   Ngày {selected.day}
                 </span>
                 <button onClick={() => setSelectedDay(null)} className="text-slate-400 hover:text-slate-600 p-1" aria-label="Đóng"><X className="w-4 h-4" /></button>
               </div>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0D7A68] mb-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0F8B74] mb-1">
                 {JOMO_WEEKS.find((w) => w.week === selected.week)?.label}
               </p>
               <h3 className="font-extrabold text-slate-800 text-lg leading-snug">{selected.title}</h3>
-              <blockquote className="mt-4 border-l-[3px] border-[#F2A922] pl-4">
+              <blockquote className="mt-4 border-l-[3px] border-[#F7B731] pl-4">
                 <p className="text-sm sm:text-[15px] italic text-slate-600 leading-relaxed">"{selected.message}"</p>
               </blockquote>
-              <div className="mt-5 rounded-xl border border-dashed border-[#0D7A68]/40 bg-[#E3F5F0]/50 p-4">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0D7A68] mb-1.5">Thử thách JOMO trong ngày</p>
+              <div className="mt-5 rounded-xl border border-dashed border-[#0F8B74]/40 bg-[#DFF5EE]/50 p-4">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0F8B74] mb-1.5">Thử thách JOMO trong ngày</p>
                 <p className="text-sm text-slate-700 leading-relaxed">{selected.challenge}</p>
               </div>
               <p className="mt-auto pt-5 text-[10px] text-slate-400 leading-relaxed">
@@ -337,7 +337,7 @@ export default function JomoJourney({
                   <div key={i}>
                     <label className="block text-xs font-semibold text-slate-600 mb-1">{q}</label>
                     <input
-                      className="w-full bg-transparent border-b border-slate-300 focus:border-[#0D7A68] focus:outline-none text-sm text-slate-800 py-1.5 placeholder:text-slate-300"
+                      className="w-full bg-transparent border-b border-slate-300 focus:border-[#0F8B74] focus:outline-none text-sm text-slate-800 py-1.5 placeholder:text-slate-300"
                       placeholder="Em ghi lại tại đây…"
                       value={answers[i] ?? ""}
                       onChange={(e) => setAnswers((a) => { const n = [...a]; n[i] = e.target.value; return n; })}
@@ -349,7 +349,7 @@ export default function JomoJourney({
                     <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest">Lời cam kết hành vi số</p>
                     <p className="text-xs text-slate-700 italic leading-relaxed">"{DAY21_COMMITMENT}"</p>
                     <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                      <input type="checkbox" checked={commit} onChange={(e) => setCommit(e.target.checked)} className="w-4 h-4 accent-[#0D7A68]" />
+                      <input type="checkbox" checked={commit} onChange={(e) => setCommit(e.target.checked)} className="w-4 h-4 accent-[#0F8B74]" />
                       Em đồng ý và ký cam kết
                     </label>
                     {commit && (
@@ -359,7 +359,7 @@ export default function JomoJourney({
                 )}
               </div>
               <div className="flex gap-2 mt-5">
-                <button onClick={() => saveDay(true)} className="flex-1 rounded-xl bg-[#0D7A68] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0A5C4F] transition flex items-center justify-center gap-1.5">
+                <button onClick={() => saveDay(true)} className="flex-1 rounded-xl bg-[#0F8B74] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0B6E5E] transition flex items-center justify-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Hoàn thành ngày {selected.day}
                 </button>
                 <button onClick={() => saveDay(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">

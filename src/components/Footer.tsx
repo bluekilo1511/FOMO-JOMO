@@ -23,7 +23,7 @@ export default function Footer({
           </div>
         </div>
 
-        <div id="ve-de-tai" className="rounded-2xl border border-slate-200 bg-[#F6F7F5] p-5 flex flex-col sm:flex-row items-start gap-4 scroll-mt-24">
+        <div id="ve-de-tai" className="rounded-2xl border border-slate-200 bg-[#FBF9F4] p-5 flex flex-col sm:flex-row items-start gap-4 scroll-mt-24">
           <img src="/assets/school-logo.jpg" alt="Logo Trường THCS Chu Văn An – Ea Kar" className="h-16 w-16 rounded-xl object-cover border border-slate-200 shrink-0" />
           <div className="text-sm text-slate-600 leading-relaxed">
             <p className="font-bold text-slate-800 mb-1">Đề tài nghiên cứu khoa học</p>

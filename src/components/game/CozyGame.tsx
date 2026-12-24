@@ -105,7 +105,7 @@ export default function CozyGame({ onNavigate, onGoJomoDay }: { onNavigate: (t: 
   const plantStage: PlantStage = peace >= 80 ? 3 : peace >= 55 ? 2 : peace >= 30 ? 1 : 0;
 
   const fireConfetti = useCallback(() => {
-    confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 }, colors: ["#45B897", "#F2A922", "#8B5CF6", "#F472B6"] });
+    confetti({ particleCount: 80, spread: 70, origin: { y: 0.7 }, colors: ["#45B897", "#F7B731", "#8B5CF6", "#F472B6"] });
   }, []);
 
   const addSticker = useCallback((id: string, label: string, msg: string) => {

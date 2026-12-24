@@ -119,8 +119,8 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
       {track && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 z-40 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white/95 backdrop-blur shadow-lg px-4 py-3 print:hidden">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#E3F5F0] border border-[#0D7A68]/20 flex items-center justify-center shrink-0">
-              <Music className="w-4 h-4 text-[#0D7A68]" />
+            <div className="w-9 h-9 rounded-xl bg-[#DFF5EE] border border-[#0F8B74]/20 flex items-center justify-center shrink-0">
+              <Music className="w-4 h-4 text-[#0F8B74]" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-slate-800 truncate">{track.title}</p>
@@ -131,12 +131,12 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
                 step={0.1}
                 value={currentTime}
                 onChange={(e) => seek(parseFloat(e.target.value))}
-                className="w-full h-1 mt-1 accent-[#0D7A68]"
+                className="w-full h-1 mt-1 accent-[#0F8B74]"
               />
               <p className="text-[10px] text-slate-400 num">{fmt(currentTime)} / {fmt(duration)}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <button onClick={togglePlay} className="p-2 rounded-full bg-[#0D7A68] text-white hover:bg-[#0A5C4F] transition" aria-label={isPlaying ? "Tạm dừng" : "Phát"}>
+              <button onClick={togglePlay} className="p-2 rounded-full bg-[#0F8B74] text-white hover:bg-[#0B6E5E] transition" aria-label={isPlaying ? "Tạm dừng" : "Phát"}>
                 {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               </button>
               <button onClick={stopTrack} className="p-2 rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50 transition" aria-label="Tắt">
