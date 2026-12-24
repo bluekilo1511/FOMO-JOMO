@@ -20,8 +20,8 @@ h1, h2, h3, .font-display, blockquote {
 
 body {
   margin: 0;
-  background-color: #F8F6F1;
-  color: #1C252C;
+  background-color: #F6F7F5;
+  color: #0F172A;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -70,7 +70,7 @@ body {
 .night .bg-slate-50 {
   background-color: #1B1E22 !important;
 }
-.night .bg-\[\#F8F6F1\]\/90,
+.night .bg-\[\#F6F7F5\]\/90,
 .night header {
   background-color: rgba(24, 26, 27, 0.92) !important;
   border-color: #2E333A !important;
@@ -108,14 +108,14 @@ body {
   );
 }
 .night .bg-\[\#FDFBF7\],
-.night .bg-\[\#F8F6F1\] {
+.night .bg-\[\#F6F7F5\] {
   background-color: #1E2124 !important;
 }
-.night .bg-\[\#EBF4F1\],
+.night .bg-\[\#E3F5F0\],
 .night .bg-teal-50 {
   background-color: #1E2E2A !important;
 }
-.night .bg-\[\#FAF0EB\],
+.night .bg-\[\#FDECE6\],
 .night .bg-amber-50 {
   background-color: #2E241F !important;
 }

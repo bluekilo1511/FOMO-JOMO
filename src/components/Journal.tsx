@@ -13,7 +13,7 @@ import { SectionTitle, DisclaimerBanner } from "./ui";
 const TRIGGER_COLORS: Record<string, string> = {
   "So sánh xã hội": "#6366F1",
   "Thông báo": "#14B8A6",
-  "Áp lực bạn bè": "#F59E0B",
+  "Áp lực bạn bè": "#F2A922",
   "Khác": "#8B5CF6",
 };
 

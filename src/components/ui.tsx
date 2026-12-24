@@ -92,7 +92,6 @@ export function Modal({
 export function SectionTitle({
   title,
   subtitle,
-  icon,
 }: {
   title: string;
   subtitle?: string;
@@ -101,11 +100,6 @@ export function SectionTitle({
   return (
     <div className="mb-6">
       <div className="flex items-center gap-3">
-        {icon && (
-          <div className="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700">
-            {icon}
-          </div>
-        )}
         <h2 className="text-xl sm:text-2xl font-extrabold text-teal-900">{title}</h2>
       </div>
       {subtitle && <p className="mt-2 text-sm sm:text-base text-teal-700/80">{subtitle}</p>}

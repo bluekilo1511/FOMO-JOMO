@@ -62,7 +62,7 @@ export default function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F8F6F1]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
+    <header className="sticky top-0 z-40 bg-[#F6F7F5]/90 backdrop-blur-md border-b border-slate-200 print:hidden">
       <div className="max-w-6xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-3">
           <button onClick={() => go("home")} className="flex items-center gap-2.5 shrink-0">
@@ -111,8 +111,8 @@ export default function Header({
               title="Trò chơi tình huống JOMO"
               className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold border transition whitespace-nowrap ${
                 active === "game"
-                  ? "bg-[#236B5B] text-white border-[#236B5B]"
-                  : "text-slate-600 border-slate-200 hover:border-[#236B5B] bg-white"
+                  ? "bg-[#0D7A68] text-white border-[#0D7A68]"
+                  : "text-slate-600 border-slate-200 hover:border-[#0D7A68] bg-white"
               }`}
             >
               <Gamepad2 className="w-4 h-4" /> Trò chơi
@@ -148,7 +148,6 @@ export default function Header({
         {mobileOpen && (
           <nav className="lg:hidden pb-3 grid grid-cols-2 gap-1.5">
             {TABS.map((t) => {
-              const Icon = t.icon;
               return (
                 <button
                   key={t.id}
@@ -157,7 +156,6 @@ export default function Header({
                     active === t.id ? "bg-teal-700 text-white" : "bg-white text-slate-700 border border-slate-200"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
                   {t.step && <span className="text-[10px] opacity-70">{t.step}</span>}
                   {t.shortLabel}
                 </button>

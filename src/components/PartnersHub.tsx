@@ -57,7 +57,7 @@ export default function PartnersHub() {
         <button
           onClick={() => setTab("teacher")}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition ${
-            tab === "teacher" ? "bg-[#236B5B] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#236B5B]"
+            tab === "teacher" ? "bg-[#0D7A68] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#0D7A68]"
           }`}
         >
           <GraduationCap className="w-4 h-4" /> Dành cho Giáo viên
@@ -65,7 +65,7 @@ export default function PartnersHub() {
         <button
           onClick={() => setTab("parent")}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold transition ${
-            tab === "parent" ? "bg-[#236B5B] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#236B5B]"
+            tab === "parent" ? "bg-[#0D7A68] text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-[#0D7A68]"
           }`}
         >
           <HomeIcon className="w-4 h-4" /> Dành cho Phụ huynh
@@ -82,7 +82,7 @@ export default function PartnersHub() {
               {LESSON_PLAN.map((p, i) => (
                 <div key={i} className="flex gap-4 py-4">
                   <div className="shrink-0 w-24 text-center">
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#236B5B]">{p.phase}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-[#0D7A68]">{p.phase}</p>
                     <p className="font-mono text-sm font-bold text-slate-700 mt-0.5">{p.time}</p>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -100,7 +100,7 @@ export default function PartnersHub() {
               <h3 className="font-display font-bold text-lg text-slate-800">Hộp thư FOMO ẩn danh</h3>
               <button
                 onClick={() => setShowAll((s) => !s)}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#236B5B] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0D7A68] hover:underline"
               >
                 {showAll ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 {showAll ? "Ẩn danh" : "Chiếu lớp"}
@@ -127,7 +127,7 @@ export default function PartnersHub() {
             ) : (
               <ul className="mt-4 space-y-2 max-h-72 overflow-y-auto">
                 {posts.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-slate-100 bg-[#F8F6F1] px-4 py-3 flex items-start gap-3">
+                  <li key={p.id} className="rounded-xl border border-slate-100 bg-[#F6F7F5] px-4 py-3 flex items-start gap-3">
                     <span className="text-[10px] font-mono font-bold text-slate-400 shrink-0 mt-0.5">#{p.id.slice(1)}</span>
                     <p className={`text-sm flex-1 leading-relaxed ${showAll ? "text-slate-800" : "text-slate-500"}`}>
                       {showAll ? p.situation : "••••••••••••••••••••••••••••••••"}
@@ -160,14 +160,14 @@ export default function PartnersHub() {
             <ol className="mt-4 space-y-2.5">
               {PARENT_PRINCIPLES.map((p, i) => (
                 <li key={i} className="flex gap-3 text-sm text-slate-700 leading-relaxed">
-                  <span className="shrink-0 w-6 h-6 rounded-full bg-[#EBF4F1] border border-[#236B5B]/30 text-[#236B5B] text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                  <span className="shrink-0 w-6 h-6 rounded-full bg-[#E3F5F0] border border-[#0D7A68]/30 text-[#0D7A68] text-xs font-bold flex items-center justify-center">{i + 1}</span>
                   {p}
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#236B5B]/30 bg-white p-5 sm:p-6">
+          <div className="rounded-2xl border-2 border-[#0D7A68]/30 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="font-display font-bold text-lg text-slate-800">Thỏa thuận "Vùng không điện thoại" của gia đình</h3>
@@ -180,7 +180,7 @@ export default function PartnersHub() {
             <ul className="space-y-2.5">
               {AGREEMENT_CLAUSES.map((c, i) => (
                 <li key={i} className="flex gap-3 text-sm text-slate-700 leading-relaxed">
-                  <span className="mt-0.5 w-4 h-4 rounded border-2 border-[#236B5B] shrink-0" />
+                  <span className="mt-0.5 w-4 h-4 rounded border-2 border-[#0D7A68] shrink-0" />
                   {c}
                 </li>
               ))}

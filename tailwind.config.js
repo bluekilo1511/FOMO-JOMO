@@ -9,17 +9,17 @@ export default {
         mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
       },
       colors: {
-        cream: "#F8F6F1",
+        cream: "#F6F7F5",
         paper: "#FFFFFF",
         jomo: {
-          DEFAULT: "#236B5B",
-          dark: "#1B5045",
-          light: "#EBF4F1",
+          DEFAULT: "#0D7A68",
+          dark: "#0A5C4F",
+          light: "#E3F5F0",
         },
         fomo: {
-          DEFAULT: "#B84E28",
+          DEFAULT: "#E05A2B",
           dark: "#96401F",
-          light: "#FAF0EB",
+          light: "#FDECE6",
         },
         teal: {
           50: "#F0FAF7",
@@ -28,8 +28,8 @@ export default {
           300: "#7CD2B8",
           400: "#45B897",
           500: "#219B7A",
-          600: "#236B5B",
-          700: "#1B5045",
+          600: "#0D7A68",
+          700: "#0A5C4F",
           800: "#17453A",
           900: "#123B32",
         },
@@ -41,7 +41,7 @@ export default {
           700: "#4338CA",
         },
         amber: {
-          warm: "#F59E0B",
+          warm: "#F2A922",
           soft: "#FEF3C7",
         },
       },

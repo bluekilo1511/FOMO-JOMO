@@ -1,10 +1,11 @@
-import { useMemo } from "react";
-import { Printer, BookOpen, HelpCircle, Award, ExternalLink } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Printer, BookOpen, BookOpenText } from "lucide-react";
 import { SectionTitle } from "./ui";
+import PdfFlipbook from "./PdfFlipbook";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useJourney, FOMO_SIGNS } from "../context/JourneyContext";
 import { JOMO_DAYS, DAY21_COMMITMENT } from "../data/jomo";
-import { CUSTOM_FLIPBOOK_URL } from "../data/handbookConfig";
+import { FOMO_PDF_URL, JOMO_PDF_URL } from "../data/handbookConfig";
 import type { JomoDayRecord, JomoProfile, AssessmentRecord } from "../types";
 
 const FOMO_VS_JOMO: [string, string, string][] = [
@@ -36,7 +37,29 @@ const SECTIONS = [
   { id: "mark", label: "Dấu ấn cá nhân" },
 ];
 
+const BOOKS = [
+  {
+    key: "fomo",
+    title: "Cẩm nang FOMO",
+    sub: "Nhận diện dấu hiệu & thoát bẫy bỏ lỡ",
+    pdf: FOMO_PDF_URL,
+    bg: "#E05A2B",
+    bgDark: "#0F172A",
+    spine: "#B8431F",
+  },
+  {
+    key: "jomo",
+    title: "Cẩm nang JOMO",
+    sub: "Sống chủ động & tận hưởng đời thực",
+    pdf: JOMO_PDF_URL,
+    bg: "#0D7A68",
+    bgDark: "#0A5C4F",
+    spine: "#0A5C4F",
+  },
+] as const;
+
 export default function Guidebook() {
+  const [openBook, setOpenBook] = useState<(typeof BOOKS)[number] | null>(null);
   const [records] = useLocalStorage<Record<number, JomoDayRecord>>("fomo_jomo", {});
   const [profile] = useLocalStorage<JomoProfile>("fomo_profile", { name: "", grade: "", school: "", social: "", goal: "" });
   const [assessments] = useLocalStorage<AssessmentRecord[]>("fomo_assessments", []);
@@ -56,25 +79,41 @@ export default function Guidebook() {
         icon={<BookOpen className="w-5 h-5" />}
       />
 
-      {/* Sách lật trang ngoài (khi nhóm đã upload Heyzine cá nhân) */}
-      {CUSTOM_FLIPBOOK_URL ? (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-            <p className="text-sm font-bold text-slate-800">Cẩm nang FOMO – JOMO bản lật trang</p>
-            <a href={CUSTOM_FLIPBOOK_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#236B5B] hover:underline">
-              Mở toàn màn hình <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
-          <iframe src={CUSTOM_FLIPBOOK_URL} className="w-full border-0" style={{ height: "min(70vh, 600px)", minHeight: 480 }} allowFullScreen loading="lazy" title="Cẩm nang FOMO – JOMO flipbook" />
-        </div>
-      ) : null}
+      {/* 2 cuốn cẩm nang PDF lật trang 3D */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8">
+        {BOOKS.map((b) => (
+          <button
+            key={b.key}
+            onClick={() => setOpenBook(b)}
+            className="group relative text-left rounded-r-2xl rounded-l-md overflow-hidden shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300"
+            style={{ background: b.bg, perspective: "1200px" }}
+          >
+            {/* gáy sách */}
+            <div className="absolute left-0 top-0 bottom-0 w-4 sm:w-5" style={{ background: b.spine }} />
+            <div className="absolute left-4 sm:left-5 top-0 bottom-0 w-px bg-black/20" />
+            <div className="pl-8 sm:pl-10 pr-6 py-8 sm:py-10 min-h-[220px] flex flex-col justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60">Trường THCS Chu Văn An – Ea Kar</p>
+                <h3 className="font-display text-2xl sm:text-[28px] font-bold text-white leading-tight mt-2">{b.title}</h3>
+                <p className="text-sm text-white/75 mt-2 leading-snug">{b.sub}</p>
+              </div>
+              <div className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/15 border border-white/25 px-4 py-2 text-xs font-bold text-white group-hover:bg-white group-hover:text-[#0F172A] transition">
+                <BookOpenText className="w-4 h-4" /> Mở sách lật trang
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-400 -mt-4">
+        Sách sẽ tự động hiển thị bản PDF chính thức khi nhóm tác giả thả file vào <code className="bg-slate-100 px-1 rounded">public/pdfs/</code>.
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8 items-start">
         {/* Mục lục sticky */}
         <nav className="hidden lg:block sticky top-24 space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 px-3">Mục lục</p>
           {SECTIONS.map((s, i) => (
-            <a key={s.id} href={`#gb-${s.id}`} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-[#EBF4F1] hover:text-[#236B5B] transition">
+            <a key={s.id} href={`#gb-${s.id}`} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-[#E3F5F0] hover:text-[#0D7A68] transition">
               <span className="font-mono text-[11px] text-slate-400">{String(i + 1).padStart(2, "0")}</span>
               {s.label}
             </a>
@@ -92,8 +131,8 @@ export default function Guidebook() {
                   <thead>
                     <tr className="bg-slate-50 text-left">
                       <th className="px-5 py-3 font-bold text-slate-500 text-xs uppercase w-32">Tiêu chí</th>
-                      <th className="px-5 py-3 font-bold text-[#B84E28] text-xs uppercase">FOMO</th>
-                      <th className="px-5 py-3 font-bold text-[#236B5B] text-xs uppercase">JOMO</th>
+                      <th className="px-5 py-3 font-bold text-[#E05A2B] text-xs uppercase">FOMO</th>
+                      <th className="px-5 py-3 font-bold text-[#0D7A68] text-xs uppercase">JOMO</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -115,11 +154,11 @@ export default function Guidebook() {
             <h3 className="font-display text-xl font-bold text-slate-800 mb-4">3 câu hỏi vàng & 5 nguyên tắc làm chủ thế giới số</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                <h4 className="font-bold text-slate-800 mb-3 flex items-center gap-2"><HelpCircle className="w-5 h-5 text-[#236B5B]" /> Quy tắc 3 câu hỏi vàng</h4>
+                <h4 className="font-bold text-slate-800 mb-3">Quy tắc 3 câu hỏi vàng</h4>
                 <ol className="space-y-2.5">
                   {GOLDEN_RULES.map((q, i) => (
                     <li key={i} className="flex gap-3 text-sm text-slate-600">
-                      <span className="w-6 h-6 rounded-full bg-[#EBF4F1] text-[#236B5B] font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
+                      <span className="w-6 h-6 rounded-full bg-[#E3F5F0] text-[#0D7A68] font-extrabold text-xs flex items-center justify-center shrink-0">{i + 1}</span>
                       {q}
                     </li>
                   ))}
@@ -151,7 +190,7 @@ export default function Guidebook() {
                   <div key={w} className="rounded-xl border border-slate-200 p-4">
                     <div className="flex items-center justify-between mb-2">
                       <p className="font-bold text-slate-800 text-sm">{w}</p>
-                      <span className="font-mono text-xs font-bold text-[#236B5B]">{done}/7</span>
+                      <span className="font-mono text-xs font-bold text-[#0D7A68]">{done}/7</span>
                     </div>
                     <ul className="text-xs text-slate-500 space-y-1">
                       {weekDays.map((d) => (
@@ -174,11 +213,11 @@ export default function Guidebook() {
             <div className="rounded-2xl border-2 border-amber-300/70 bg-amber-50/50 p-6">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="rounded-xl bg-white border border-slate-200 p-3 text-center">
-                  <p className="font-mono text-2xl font-extrabold text-[#236B5B]">{doneDays}<span className="text-sm">/21</span></p>
+                  <p className="font-mono text-2xl font-extrabold text-[#0D7A68]">{doneDays}<span className="text-sm">/21</span></p>
                   <p className="text-[11px] text-slate-500 mt-0.5">Ngày JOMO hoàn thành</p>
                 </div>
                 <div className="rounded-xl bg-white border border-slate-200 p-3 text-center">
-                  <p className="font-mono text-2xl font-extrabold text-[#236B5B]">{lastScore ?? "—"}</p>
+                  <p className="font-mono text-2xl font-extrabold text-[#0D7A68]">{lastScore ?? "—"}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">Điểm đánh giá gần nhất</p>
                 </div>
                 <div className="rounded-xl bg-white border border-slate-200 p-3 col-span-2">
@@ -192,7 +231,7 @@ export default function Guidebook() {
               </div>
               <div className="mt-4 rounded-xl bg-white border border-slate-200 p-4">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-amber-700 mb-1.5 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5" /> Lời cam kết hành vi số — Ngày 21
+                  Lời cam kết hành vi số — Ngày 21
                 </p>
                 <p className="text-sm italic text-slate-600 leading-relaxed">"{DAY21_COMMITMENT}"</p>
                 {signed ? (
@@ -214,6 +253,15 @@ export default function Guidebook() {
       <p className="text-center text-[11px] text-slate-400 -mt-4 print:hidden">
         Mẹo: dùng Ctrl+P / ⌘P → "Lưu dưới dạng PDF" để giữ một bản cẩm nang riêng của em.
       </p>
+
+      {openBook && (
+        <PdfFlipbook
+          title={openBook.title}
+          sub={openBook.sub}
+          pdfUrl={openBook.pdf}
+          onClose={() => setOpenBook(null)}
+        />
+      )}
     </div>
   );
 }

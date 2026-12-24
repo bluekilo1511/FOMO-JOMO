@@ -123,9 +123,9 @@ export default function Assessment() {
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={radarData} outerRadius="72%">
                     <PolarGrid stroke="#d7ddd9" />
-                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#1C252C", fontWeight: 600 }} />
+                    <PolarAngleAxis dataKey="dim" tick={{ fontSize: 11, fill: "#0F172A", fontWeight: 600 }} />
                     <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar dataKey="score" stroke="#236B5B" fill="#236B5B" fillOpacity={0.3} strokeWidth={2} />
+                    <Radar dataKey="score" stroke="#0D7A68" fill="#0D7A68" fillOpacity={0.3} strokeWidth={2} />
                   </RadarChart>
                 </ResponsiveContainer>
               </div>
@@ -160,7 +160,7 @@ export default function Assessment() {
                   <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 16 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#eef1ee" horizontal={false} />
                     <XAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-                    <YAxis type="category" dataKey="name" width={52} tick={{ fontSize: 11, fill: "#1C252C" }} axisLine={false} tickLine={false} />
+                    <YAxis type="category" dataKey="name" width={52} tick={{ fontSize: 11, fill: "#0F172A" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #d7ddd9", fontSize: 12 }} />
                     <Bar dataKey="value" radius={[0, 6, 6, 0]}>
                       {barData.map((b) => <Cell key={b.name} fill={b.fill} />)}
@@ -225,7 +225,7 @@ export default function Assessment() {
                 <XAxis dataKey="date" tickFormatter={(t) => new Date(t).toLocaleDateString("vi-VN")} tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <Tooltip labelFormatter={(t) => new Date(t as number).toLocaleDateString("vi-VN")} />
-                <Bar dataKey="scores" name="Tổng" fill="#236B5B" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="scores" name="Tổng" fill="#0D7A68" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

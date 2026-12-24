@@ -3,7 +3,7 @@ import { Search, Bookmark, ChevronDown, BookOpen, ArrowRight, CheckCircle2, Circ
 import { ENC_ENTRIES, ENC_CATEGORIES, entryBranch, type EncCategory } from "../data/encyclopedia";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useJourney, FOMO_SIGNS, priorityDays } from "../context/JourneyContext";
-import { DataIcon, SectionTitle, DisclaimerBanner } from "./ui";
+import { SectionTitle, DisclaimerBanner } from "./ui";
 import SmartFilter from "./SmartFilter";
 import type { TabId } from "../types";
 
@@ -49,11 +49,11 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
           onClick={() => { setBranch("fomo"); setCat("all"); }}
           className={`rounded-2xl border px-4 py-3 text-left transition ${
             branch === "fomo"
-              ? "border-[#B84E28] bg-[#FAF0EB]"
-              : "border-slate-200 bg-white hover:border-[#B84E28]/50"
+              ? "border-[#E05A2B] bg-[#FDECE6]"
+              : "border-slate-200 bg-white hover:border-[#E05A2B]/50"
           }`}
         >
-          <p className={`text-sm font-bold ${branch === "fomo" ? "text-[#B84E28]" : "text-slate-500"}`}>
+          <p className={`text-sm font-bold ${branch === "fomo" ? "text-[#E05A2B]" : "text-slate-500"}`}>
             Bách khoa FOMO
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
@@ -64,11 +64,11 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
           onClick={() => { setBranch("jomo"); setCat("all"); }}
           className={`rounded-2xl border px-4 py-3 text-left transition ${
             branch === "jomo"
-              ? "border-[#236B5B] bg-[#EBF4F1]"
-              : "border-slate-200 bg-white hover:border-[#236B5B]/50"
+              ? "border-[#0D7A68] bg-[#E3F5F0]"
+              : "border-slate-200 bg-white hover:border-[#0D7A68]/50"
           }`}
         >
-          <p className={`text-sm font-bold ${branch === "jomo" ? "text-[#236B5B]" : "text-slate-500"}`}>
+          <p className={`text-sm font-bold ${branch === "jomo" ? "text-[#0D7A68]" : "text-slate-500"}`}>
             Bách khoa JOMO
           </p>
           <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
@@ -79,8 +79,8 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
 
       {/* Tự nhận diện dấu hiệu FOMO — chỉ hiện ở nhánh FOMO */}
       {branch === "fomo" && (
-        <div className="rounded-2xl border border-[#B84E28]/25 bg-[#FAF0EB]/50 p-5">
-          <p className="text-sm font-extrabold text-[#B84E28] flex items-center gap-2">
+        <div className="rounded-2xl border border-[#E05A2B]/25 bg-[#FDECE6]/50 p-5">
+          <p className="text-sm font-extrabold text-[#E05A2B] flex items-center gap-2">
             <CircleDot className="w-4 h-4" /> Dấu hiệu FOMO của chính em
           </p>
           <p className="text-xs text-slate-500 mt-1 mb-4">
@@ -94,15 +94,15 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
                   key={s.id}
                   onClick={() => toggleSign(s.id)}
                   className={`text-left rounded-xl border px-3.5 py-3 transition ${
-                    active ? "border-[#B84E28] bg-white" : "border-slate-200 bg-white/70 hover:border-[#B84E28]/50"
+                    active ? "border-[#E05A2B] bg-white" : "border-slate-200 bg-white/70 hover:border-[#E05A2B]/50"
                   }`}
                 >
                   <span className="flex items-start gap-2.5">
                     {active
-                      ? <CheckCircle2 className="w-4 h-4 text-[#B84E28] shrink-0 mt-0.5" />
+                      ? <CheckCircle2 className="w-4 h-4 text-[#E05A2B] shrink-0 mt-0.5" />
                       : <CircleDot className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />}
                     <span>
-                      <span className={`block text-sm font-bold leading-snug ${active ? "text-[#B84E28]" : "text-slate-700"}`}>{s.label}</span>
+                      <span className={`block text-sm font-bold leading-snug ${active ? "text-[#E05A2B]" : "text-slate-700"}`}>{s.label}</span>
                       <span className="block text-[11px] text-slate-500 mt-0.5 leading-snug">{s.hint}</span>
                     </span>
                   </span>
@@ -113,15 +113,15 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
           {signs.length > 0 && (() => {
             const dayCount = priorityDays(signs).size;
             return (
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#236B5B]/25 bg-[#EBF4F1] px-4 py-3">
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#0D7A68]/25 bg-[#E3F5F0] px-4 py-3">
               <p className="text-xs sm:text-sm text-slate-700 flex-1 leading-relaxed">
-                Dựa trên <strong className="text-[#236B5B]">{signs.length} dấu hiệu</strong> bạn chọn ({dayCount} ngày liên quan),
+                Dựa trên <strong className="text-[#0D7A68]">{signs.length} dấu hiệu</strong> bạn chọn ({dayCount} ngày liên quan),
                 Chặng 2 đã đánh dấu ưu tiên các ngày phù hợp nhất cho bạn.
               </p>
               {onNavigate && (
                 <button
                   onClick={() => onNavigate("jomo")}
-                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#236B5B] px-4 py-2 text-xs font-bold text-white hover:bg-[#1B5045] transition"
+                  className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#0D7A68] px-4 py-2 text-xs font-bold text-white hover:bg-[#0A5C4F] transition"
                 >
                   Đến Chặng 2 <ArrowRight className="w-3.5 h-3.5" />
                 </button>
@@ -203,9 +203,6 @@ export default function Encyclopedia({ onNavigate }: { onNavigate?: (t: TabId) =
                   onClick={() => setOpenId(open ? null : entry.id)}
                   className="w-full text-left p-4 sm:p-5 flex items-start gap-4"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-teal-100 flex items-center justify-center text-teal-700 shrink-0">
-                    <DataIcon name={entry.icon} className="w-5 h-5" />
-                  </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-teal-900">{entry.title}</h3>
